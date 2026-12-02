@@ -1,0 +1,7 @@
+# The pages (/, /yo/, /cuba/, /mando/) carry <meta name="robots" content="noindex, nofollow">:
+# they stay crawlable so search engines can read that tag and keep them out of results.
+# Files that cannot carry the tag are not crawled at all: photos, stickers and the README.
+User-agent: *
+Disallow: /README.md
+Disallow: /yo/media/
+Disallow: /cuba/media/

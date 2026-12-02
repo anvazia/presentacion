@@ -1,8 +1,12 @@
-# Presentación de Andy
+# Presentaciones de Andy
 
-Diaporama animado «¡Hola, soy Andy!» para mis clases de español.
+Diaporamas animados para mis clases de español en el Collège Stephen Hawking.
 
-Abrir: https://anvazia.github.io/presentacion/
+- «¡Hola, soy Andy!» (Me presento): https://presentacion.andygabriel.com/yo/
+- «¡Viva Cuba!»: https://presentacion.andygabriel.com/cuba/
+- Mando desde el teléfono: https://presentacion.andygabriel.com/mando/
+
+La raíz (https://presentacion.andygabriel.com/) redirige a `/yo/` para que los enlaces antiguos sigan funcionando.
 
 Teclas: → / espacio avanzan, ← retrocede, F pantalla completa, N notas. Tocar una foto o un vídeo la abre en grande.
 

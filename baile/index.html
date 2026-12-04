@@ -797,22 +797,165 @@ if (hm) cur = Math.min(slides.length - 1, Math.max(0, Number(hm[1]) - 1));
 /* ---------- phone remote ("mando") ----------
    The screen joins room <CODE> on mando.andygabriel.com; the phone page
    presentacion.andygabriel.com/mando joins the same room. Only the first phone that
-   connects is obeyed, so nobody else in the class can take over with the code. */
+   connects is obeyed, so nobody else in the class can take over with the code.
+   Besides next/previous, the screen sends the phone what can be tapped on the current
+   step (videos, photos, sounds, quiz answers). A tap on the phone does here what a click
+   would do; while a video or a sound is on, the phone can pause it, go back 10 s or close it.
+   This block is the same in every deck: it finds those things by their classes
+   (.photo, [data-video], [data-audio], .opt), so a new deck gets it by keeping them. */
 const MANDO_WS = 'wss://mando.andygabriel.com/room/';
 const MANDO_PAGE = 'https://presentacion.andygabriel.com/mando/';
 const mandoEnabled = ['presentacion.andygabriel.com', 'anvazia.github.io', 'localhost'].includes(location.hostname);
+const MANDO_SEL = '.photo, [data-video], [data-audio], .opt';
+const MANDO_MAX = 3900;  /* the relay drops messages over 4000 characters */
 let mandoWs = null, mandoOwner = null, mandoRetry = 1000, mandoCode = null, mandoRemotes = 0;
+let mandoLast = null, mandoNowKey = '';
 function mandoStore(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
 function mandoRead(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function mandoText(t, max) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > max ? t.slice(0, max - 1).trim() + '…' : t; }
 function slideTitle(s) {
-  const h = s.querySelector('h1, h2, .chip.dark'); return (h ? (h.innerText || h.textContent) : s.dataset.id || '').replace(/\s+/g, ' ').trim();
+  const h = s.querySelector('h1, h2, .chip.dark'); return mandoText(h ? (h.innerText || h.textContent) : s.dataset.id || '', 80);
 }
-function mandoSend(obj) { if (mandoWs && mandoWs.readyState === 1) { try { mandoWs.send(JSON.stringify(obj)); } catch (e) {} } }
+function mandoSend(obj) { if (mandoWs && mandoWs.readyState === 1) { try { mandoWs.send(typeof obj === 'string' ? obj : JSON.stringify(obj)); } catch (e) {} } }
+/* ---- what can be tapped on the current step ---- */
+function mandoAbs(u) {
+  if (!u || /^(data|blob):/.test(u)) return '';
+  try { u = new URL(u, location.href).href; } catch (e) { return ''; }
+  return u.length > 400 ? '' : u;
+}
+function mandoShown(el) { const a = el.closest('.pop, .rise'); return !a || a.classList.contains('in'); }
+function mandoEntry(el) { return el._entry || (el.dataset.video && typeof pick === 'function' ? pick(el.dataset.video) : null); }
+function mandoKind(el) {
+  if (el.classList.contains('opt')) return 'answer';
+  if (el.hasAttribute('data-audio')) return 'sound';
+  if (el.hasAttribute('data-video') || el._entry || el.tagName === 'VIDEO' || el.querySelector('video')) return 'video';
+  return 'photo';
+}
+function mandoThumb(el) {
+  const m = mandoEntry(el), v = el.tagName === 'VIDEO' ? el : el.querySelector('video');
+  const img = el.tagName === 'IMG' ? el : el.querySelector('img');
+  return mandoAbs((m && m.poster) || (v && (v.dataset.poster || v.getAttribute('poster'))) || (img && (img.dataset.src || img.currentSrc || img.src)) || '');
+}
+/* the text as written, not as styled (no CSS capitals), with line breaks as spaces and no icons */
+function mandoPlain(n) {
+  const c = n.cloneNode(true);
+  c.querySelectorAll('br').forEach(b => b.replaceWith(' '));
+  c.querySelectorAll('svg, .play, .src, .n, .dt, .ds, .pl').forEach(x => x.remove());
+  return c.textContent;
+}
+function mandoLabel(el, kind) {
+  const m = mandoEntry(el), part = el.querySelector('.lab, .nm'), img = el.querySelector('img');
+  let t = el.dataset.label || (part && mandoPlain(part)) || '';
+  if (!t && el.tagName === 'BUTTON') t = mandoPlain(el);
+  if (!t && m && m.title) t = m.title;
+  if (!t && img) t = img.alt;
+  if (t) return mandoText(t, 48);
+  /* no name anywhere: «Vídeo 2» counts only the videos of this slide */
+  return { video: 'Vídeo', photo: 'Foto', sound: 'Sonido' }[kind] + ' ' + (mandoList().filter(x => mandoKind(x) === kind).indexOf(el) + 1);
+}
+function mandoList() { return [...slides[cur].querySelectorAll(MANDO_SEL)]; }
+function mandoCollect() {
+  const s = slides[cur], reveal = s.classList.contains('reveal'), acts = [], answers = [];
+  mandoList().forEach((el, i) => {
+    if (!mandoShown(el) || el.classList.contains('novid') || el.classList.contains('mute')) return;
+    const kind = mandoKind(el);
+    if (kind === 'answer') {
+      const L = el.querySelector('.L');
+      answers.push({ i, letter: L ? L.textContent : '', text: mandoText((el.textContent || '').slice(L ? L.textContent.length : 0), 90),
+        picked: el.classList.contains('picked'), ok: reveal && el.classList.contains('ok') });
+      return;
+    }
+    if (kind === 'photo' && !el.querySelector('img') && el.tagName !== 'IMG') return;
+    const v = el.tagName === 'VIDEO' ? el : el.querySelector('video');
+    const a = { i, kind, label: mandoLabel(el, kind), thumb: mandoThumb(el) };
+    if (v && isFinite(v.duration) && v.duration > 0) a.d = Math.round(v.duration);
+    acts.push(a);
+  });
+  return { acts: acts.slice(0, 16), answers, reveal };
+}
+/* ---- what is open on the screen right now ---- */
+function mandoSound() { return typeof soundBtn !== 'undefined' && soundBtn ? sound : null; }
+function mandoMedia() { return !zoom.hidden ? zoomBox.querySelector('video') : mandoSound(); }
+function mandoNow() {
+  const list = mandoList();
+  let el = null, kind = null;
+  if (!zoom.hidden) { el = mandoLast; kind = zoomBox.querySelector('video') ? 'video' : 'photo'; }
+  else if (mandoSound()) { el = soundBtn; kind = 'sound'; }
+  else return null;
+  const i = el ? list.indexOf(el) : -1;
+  let label = i >= 0 ? mandoLabel(el, kind) : '';
+  if (!label) { const b = zoomBox.querySelector('#zoom-cap b'), img = zoomBox.querySelector('img'); label = mandoText((b && b.textContent) || (img && img.alt) || (kind === 'video' ? 'Vídeo' : 'Foto'), 48); }
+  const now = { i, kind, label };
+  const media = kind === 'photo' ? null : mandoMedia();
+  if (media) {
+    now.t = Math.floor(media.currentTime || 0);
+    now.d = isFinite(media.duration) && media.duration > 0 ? Math.round(media.duration) : 0;
+    now.paused = media.paused;
+  }
+  return now;
+}
+function mandoKeyOf(now) { return now ? now.i + '|' + now.kind + '|' + now.label : ''; }
+function mandoMessages() {
+  const s = slides[cur], c = mandoCollect(), now = mandoNow();
+  mandoNowKey = mandoKeyOf(now);
+  /* thumbnails travel relative to the deck's folder, to keep the message short */
+  const base = new URL('.', location.href).href;
+  c.acts.forEach(a => { if (a.thumb.startsWith(base)) a.thumb = a.thumb.slice(base.length); });
+  const note = s.dataset.note || '';
+  const msg = { type: 'state', n: cur + 1, total: slides.length, step: step + 1, steps: stepsOf(s), title: slideTitle(s),
+    note, owner: mandoOwner, base, acts: c.acts, answers: c.answers, reveal: c.reveal, now,
+    needsTap: !!(navigator.userActivation && !navigator.userActivation.hasBeenActive) };
+  let out = JSON.stringify(msg);
+  if (out.length <= MANDO_MAX) return [out];
+  /* a long note travels apart, in pieces that the phone puts back together */
+  const parts = [];
+  for (let k = 0; k < note.length; k += 3000) parts.push(note.slice(k, k + 3000));
+  msg.note = ''; msg.noteParts = parts.length;
+  out = JSON.stringify(msg);
+  while (out.length > MANDO_MAX && msg.acts.length) { msg.acts.pop(); out = JSON.stringify(msg); }
+  return [out, ...parts.map((text, part) => JSON.stringify({ type: 'note', n: cur + 1, part, parts: parts.length, text }))];
+}
 function mandoPush() {
-  if (!mandoEnabled) return;
-  const s = slides[cur];
-  mandoSend({ type: 'state', n: cur + 1, total: slides.length, step: step + 1, steps: stepsOf(s), title: slideTitle(s), note: s.dataset.note || '', owner: mandoOwner });
+  if (!mandoEnabled || !mandoWs || mandoWs.readyState !== 1) return;
+  mandoMessages().forEach(mandoSend);
 }
+/* ---- the phone asks: open one thing, or control what is open ---- */
+function mandoAct(m) {
+  const el = m.n === cur + 1 ? mandoList()[m.i] : null;
+  if (!el || !mandoShown(el)) { mandoPush(); return; }
+  const kind = mandoKind(el);
+  if (kind === 'answer') {
+    if (!zoom.hidden) closeZoom();
+    if (step === 0) el.click();
+    else el.parentElement.querySelectorAll('.opt').forEach(x => x.classList.toggle('picked', x === el));
+  } else if (kind === 'sound') {
+    if (!zoom.hidden) closeZoom();
+    el.click();
+  } else if (zoom.hidden || mandoLast !== el) {
+    mandoLast = el;
+    if (el.classList.contains('photo') && !el.hasAttribute('data-video')) openZoom(el); else el.click();
+  }
+  setTimeout(mandoPush, 350);
+}
+function mandoCtl(op) {
+  const media = mandoMedia();
+  if (op === 'close') { if (!zoom.hidden) closeZoom(); else if (typeof stopSound === 'function') stopSound(); }
+  else if (media && op === 'toggle') { if (media.paused) { const p = media.play(); if (p && p.catch) p.catch(() => {}); } else media.pause(); }
+  else if (media && op === 'back10') { try { media.currentTime = Math.max(0, media.currentTime - 10); } catch (e) {} }
+  setTimeout(mandoPush, 350);
+}
+/* a click with the mouse also tells the phone what is open */
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest(MANDO_SEL);
+  if (a && a.closest('.slide.on')) mandoLast = a;
+}, true);
+/* every second: the time of what is playing, or the whole state when something opened or closed */
+setInterval(() => {
+  if (!mandoOwner || !mandoWs || mandoWs.readyState !== 1) return;
+  const now = mandoNow();
+  if (mandoKeyOf(now) !== mandoNowKey) { mandoPush(); return; }
+  if (now && now.t != null) mandoSend({ type: 'now', n: cur + 1, now });
+}, 1000);
 function mandoConnect() {
   mandoWs = new WebSocket(MANDO_WS + mandoCode + '?role=screen');
   mandoWs.onopen = () => { mandoRetry = 1000; mandoPush(); paintMando(); };
@@ -829,6 +972,8 @@ function mandoConnect() {
     if (m.type === 'hello') mandoPush();
     else if (m.type === 'nav') { if (!zoom.hidden) closeZoom(); else go(0, m.dir > 0 ? 1 : -1); }
     else if (m.type === 'notes') { const n = document.getElementById('notes'); n.hidden = !n.hidden; }
+    else if (m.type === 'act') mandoAct(m);
+    else if (m.type === 'ctl') mandoCtl(m.op);
   };
   mandoWs.onclose = () => { mandoWs = null; paintMando(); setTimeout(mandoConnect, mandoRetry); mandoRetry = Math.min(mandoRetry * 2, 8000); };
 }

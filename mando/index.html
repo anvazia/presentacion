@@ -10,13 +10,15 @@
 <meta name="apple-mobile-web-app-title" content="Mando">
 <meta name="theme-color" content="#dceeff">
 <link rel="apple-touch-icon" href="../yo/media/icon-180.png">
-<title>Mando · ¡Hola, soy Andy!</title>
+<title>Mando a distancia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@500;600;700;800&display=swap">
 <style>
-/* Phone remote: two huge thumb buttons, the slide number and the speaker notes. Slush look. */
+/* Phone remote: the slide number and notes, one button per thing that can be opened on the
+   current step (video, photo, sound), the quiz answers, an «En pantalla» bar to control what
+   is open, and two big buttons to move. Slush look. */
 :root{
-  --carbon:#000;--paper:#fff;--sky:#dceeff;--mint:#55db9c;--sun:#ffd731;--ember:#fb4903;--violet:#5c4ade;--lavender:#e9ccff;
+  --carbon:#000;--paper:#fff;--sky:#dceeff;--mint:#55db9c;--sun:#ffd731;--ember:#fb4903;--violet:#5c4ade;
   --display:'Bowlby One',Impact,'Arial Black',sans-serif;
   --body:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   color-scheme:light;
@@ -25,47 +27,101 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--sky);color:var(--carbon);font-family:var(--body);font-weight:500;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.app{height:100%;display:flex;flex-direction:column;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+button{font-family:inherit;color:var(--carbon);cursor:pointer}
+button:active{transform:scale(.97)}
+.app{height:100%;display:flex;flex-direction:column;gap:10px;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{font:800 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
-.pill{border:1px solid var(--carbon);border-radius:1600px;background:var(--paper);padding:7px 12px;font:700 12px/1 var(--body);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.brand{font:800 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--carbon);border-radius:1600px;background:var(--paper);padding:6px 11px;font:700 11px/1 var(--body);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.pill svg{width:12px;height:12px}
 .pill.ok{background:var(--mint)}
 .pill.warn{background:var(--sun)}
 .pill.bad{background:var(--ember);color:var(--paper)}
-.info{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
-.now{display:flex;align-items:baseline;gap:12px;min-width:0}
-.num{font-family:var(--display);font-size:56px;line-height:.9;font-variant-numeric:tabular-nums}
-.total{font-weight:800;font-size:18px;white-space:nowrap}
-.title{font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.step{font-size:13px;font-weight:700}
-.notes{flex:1;min-height:0;overflow:auto;background:var(--paper);border:1px solid var(--carbon);border-radius:22px;padding:14px 16px;font-size:17px;line-height:1.4;-webkit-user-select:text;user-select:text}
-.notes:empty::before{content:"Aquí aparecen tus notas de cada diapositiva.";opacity:.5}
-.pad{display:grid;grid-template-columns:1fr 2fr;gap:10px;height:min(34vh,240px)}
-.pad button{border:2px solid var(--carbon);border-radius:28px;font:400 26px/1 var(--display);text-transform:uppercase;color:var(--carbon);cursor:pointer;display:grid;place-items:center;gap:4px}
-.pad .prev{background:var(--paper)}
-.pad .next{background:var(--sun);font-size:clamp(24px,9vw,34px)}
-.pad button:active{transform:scale(.97)}
-.pad svg{width:42px;height:42px}
+.head{display:flex;flex-direction:column;gap:4px}
+.now{display:flex;align-items:baseline;gap:10px;min-width:0}
+.num{font-family:var(--display);font-size:52px;line-height:.9;font-variant-numeric:tabular-nums}
+.total{font-weight:800;font-size:17px;white-space:nowrap}
+.title{font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.step{font-size:13px;font-weight:700;min-height:16px}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:14px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.block{display:flex;flex-direction:column;gap:8px}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lbl{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.count{font-weight:700;font-size:12px}
+.small{height:44px;padding:0 14px;border:1px solid var(--carbon);border-radius:1600px;background:var(--paper);font-weight:700;font-size:11px;letter-spacing:.03em;text-transform:uppercase}
+.notes{max-height:150px;overflow-y:auto;scrollbar-width:thin;background:var(--paper);border:1px solid var(--carbon);border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.4;-webkit-user-select:text;user-select:text;white-space:pre-wrap}
+.scroll.bare .notes{max-height:none}
+.notes:empty::before{content:"Esta diapositiva no tiene notas.";opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px 6px 10px;border:1px solid var(--carbon);border-radius:18px;background:var(--paper);text-align:left;min-width:0}
+.card.on{outline:3px solid var(--ember);outline-offset:-1px}
+.thumb{position:relative;display:block;height:96px;border-radius:13px;overflow:hidden;background:var(--sun)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{display:grid;place-items:center;height:100%}
+.thumb .ph svg{width:44px;height:44px}
+.badge{position:absolute;left:6px;top:6px;width:30px;height:30px;border-radius:50%;border:1px solid var(--carbon);display:grid;place-items:center}
+.badge svg{width:15px;height:15px}
+.badge.video{background:var(--sun)}
+.badge.video svg{width:13px;height:13px}
+.badge.photo{background:var(--paper)}
+.badge.sound{background:var(--mint)}
+.tag{position:absolute;left:6px;bottom:6px;padding:4px 8px;border-radius:1600px;background:var(--ember);border:1px solid var(--carbon);font-weight:800;font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.card:not(.on) .tag{display:none}
+.name{padding:0 4px;font-weight:800;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kind{padding:0 4px;font-weight:600;font-size:12px}
+.empty,.hint{margin:0;font-size:12px;line-height:1.35}
+.empty{opacity:.6}
+.answers{display:flex;flex-direction:column;gap:8px}
+.ans{min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 14px 6px 6px;border:2px solid var(--carbon);border-radius:1600px;background:var(--paper);text-align:left;font-weight:800;font-size:16px}
+.ans .L{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--carbon);background:var(--sun);display:grid;place-items:center;font:400 18px/1 var(--display)}
+.ans .t{flex:1}
+.ans .pk{flex:none;padding:3px 8px;border-radius:1600px;background:var(--carbon);color:var(--paper);font-weight:800;font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.ans svg{flex:none;width:24px;height:24px}
+.ans.ok{background:var(--mint)}
+.ans.dim{opacity:.45}
+.warn-box{margin:0;padding:10px 12px;border:1px solid var(--carbon);border-radius:14px;background:var(--sun);font-size:13px;font-weight:700;line-height:1.35}
 .tools{display:flex;gap:8px;justify-content:center}
-.tools button{border:1px solid var(--carbon);border-radius:1600px;background:var(--paper);height:40px;padding:0 16px;font:700 12px/1 var(--body);letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+.dock{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--paper);border:2px solid var(--carbon);border-radius:22px;flex:none}
+.dk{display:flex;align-items:center;gap:10px}
+.dk-thumb{flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;border:1px solid var(--carbon);background:var(--sun);display:grid;place-items:center}
+.dk-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dk-thumb svg{width:24px;height:24px}
+.dk-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.dk-lbl{font-weight:800;font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.dk-name{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-time{flex:none;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--sky);border:1px solid var(--carbon);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ember);transition:width .9s linear}
+.ctl{display:flex;gap:8px}
+.ctl button{flex:1;height:48px;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--carbon);border-radius:1600px;background:var(--paper);font-weight:800;font-size:13px;letter-spacing:.03em;text-transform:uppercase}
+.ctl svg{width:16px;height:16px;flex:none}
+.ctl .play{flex:1.3;background:var(--carbon);color:var(--paper)}
+.pad{display:grid;grid-template-columns:1fr 2fr;gap:10px;height:150px;flex:none}
+.pad button{border:2px solid var(--carbon);border-radius:28px;display:flex;align-items:center;justify-content:center;gap:6px;font:400 28px/1 var(--display);text-transform:uppercase}
+.pad .prev{background:var(--paper)}
+.pad .next{background:var(--sun);font-size:clamp(22px,8vw,28px)}
+.pad .prev svg{width:40px;height:40px}
+.pad .next svg{width:34px;height:34px}
 .join{flex:1;display:grid;align-content:center;gap:14px;text-align:center}
 .join h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:.92;margin:0;text-transform:uppercase}
 .join input{font:400 34px/1 var(--display);letter-spacing:.2em;text-align:center;text-transform:uppercase;border:2px solid var(--carbon);border-radius:22px;padding:14px;width:100%;background:var(--paper);color:var(--carbon)}
-.join button{height:56px;border:2px solid var(--carbon);border-radius:1600px;background:var(--carbon);color:var(--paper);font:800 16px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.join button{height:56px;border:2px solid var(--carbon);border-radius:1600px;background:var(--carbon);color:var(--paper);font:800 16px/1 var(--body);letter-spacing:.04em;text-transform:uppercase}
 .join p{margin:0;font-size:14px}
 :focus-visible{outline:3px solid var(--violet);outline-offset:3px}
-@media (orientation:landscape) and (max-height:500px){
-  .app{flex-direction:row;flex-wrap:wrap}
-  header{width:100%}
-  .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;height:calc(100% - 50px)}
-  .pad{width:48%;height:calc(100% - 50px);grid-template-columns:1fr 1.6fr}
+@media (orientation:landscape) and (max-height:520px){
+  .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,40%);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:14px}
+  header,.join{grid-column:1/-1}
+  .head{grid-column:1;grid-row:2}
+  .scroll{grid-column:1;grid-row:3/5}
+  .dock{grid-column:2;grid-row:2/4;align-self:start}
+  .pad{grid-column:2;grid-row:4;height:min(42vh,150px)}
 }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <span class="brand">Mando · Hola, soy Andy</span>
+    <span class="brand">Mando a distancia</span>
     <span class="pill" id="status">Sin conectar</span>
   </header>
 
@@ -76,18 +132,50 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
     <button type="button" id="connect">Conectar</button>
   </section>
 
-  <div class="info" id="info" hidden>
+  <div class="head" id="head" hidden>
     <div class="now"><span class="num" id="num">–</span><span class="total" id="total"></span><span class="title" id="title"></span></div>
-    <div class="step" id="step"></div>
-    <div class="notes" id="notes"></div>
-    <div class="tools">
-      <button type="button" id="b-notes">Notas en pantalla</button>
-      <button type="button" id="b-change">Otro código</button>
-    </div>
+    <span class="step" id="step"></span>
   </div>
+
+  <main class="scroll" id="scroll" hidden>
+    <section class="block">
+      <div class="bh"><span class="lbl">Notas</span><button type="button" class="small" id="b-fold" aria-controls="notes">Ocultar</button></div>
+      <div class="notes" id="notes"></div>
+    </section>
+    <section class="block" id="acts-box" hidden>
+      <div class="bh"><span class="lbl">En esta diapositiva</span><span class="count" id="count"></span></div>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty">Nada que abrir en este paso.</p>
+    </section>
+    <section class="block" id="ans-box" hidden>
+      <div class="bh"><span class="lbl">Respuestas</span></div>
+      <div class="answers" id="answers"></div>
+      <p class="hint" id="ans-hint"></p>
+    </section>
+    <p class="warn-box" id="needs-tap" hidden>Haz clic una vez en la pantalla del aula: sin ese clic el navegador no deja que suenen los vídeos ni los sonidos.</p>
+    <div class="tools">
+      <button type="button" class="small" id="b-notes">Notas en pantalla</button>
+      <button type="button" class="small" id="b-change">Otro código</button>
+    </div>
+  </main>
+
+  <section class="dock" id="dock" hidden aria-live="polite">
+    <div class="dk">
+      <span class="dk-thumb" id="dk-thumb"></span>
+      <span class="dk-txt"><span class="dk-lbl">En pantalla</span><span class="dk-name" id="dk-name"></span></span>
+      <span class="dk-time" id="dk-time"></span>
+    </div>
+    <div class="bar" id="dk-bar"><i id="dk-fill"></i></div>
+    <div class="ctl">
+      <button type="button" id="dk-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M4 3.5V8h4.5" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>−10 s</button>
+      <button type="button" class="play" id="dk-play"></button>
+      <button type="button" id="dk-close"></button>
+    </div>
+  </section>
+
   <div class="pad" id="pad" hidden>
-    <button type="button" class="prev" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button type="button" class="next" id="next" aria-label="Siguiente">Siguiente<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="prev" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="next" id="next">Siguiente<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </div>
 <script>
@@ -97,10 +185,114 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { ret
 let me = store.get('mando-id');
 if (!me) { me = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''); store.set('mando-id', me); }
 let ws = null, code = null, retry = 1000, screens = 0, denied = false, wakeLock = null;
+let st = null, noteParts = null, notesOpen = store.get('mando-notes') !== '0';
 
-function setStatus(text, kind) { const s = $('status'); s.textContent = text; s.className = 'pill' + (kind ? ' ' + kind : ''); }
+const ICON = {
+  video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#000"/></svg>',
+  photo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" fill="none" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="#000"/></svg>',
+  close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+const KIND = { video: 'Vídeo', photo: 'Foto', sound: 'Sonido' };
+const fmt = t => { const s = Math.max(0, Math.floor(t || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function buzz() { if (navigator.vibrate) navigator.vibrate(12); }
+
+function setStatus(text, kind) { const s = $('status'); s.textContent = text; s.className = 'pill' + (kind ? ' ' + kind : ''); if (kind === 'ok') s.insertAdjacentHTML('beforeend', ICON.check); }
 function send(obj) { if (ws && ws.readyState === 1) { obj.from = me; ws.send(JSON.stringify(obj)); return true; } return false; }
-function showRemote(on) { $('join').hidden = on; $('info').hidden = !on; $('pad').hidden = !on; }
+/* the notes and the list wait for the screen's first message, so they never show stale or empty text */
+function showRemote(on) { $('join').hidden = on; ['head', 'pad'].forEach(id => { $(id).hidden = !on; }); $('scroll').hidden = !on || !st; if (!on) $('dock').hidden = true; }
+
+/* ---- drawing what the screen sent ---- */
+function thumbInto(box, url, kind) {
+  /* redraw only when the picture changes, so it does not flicker on every update */
+  const key = (url || '') + '|' + kind;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.textContent = '';
+  if (url) {
+    const img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.src = url;
+    img.addEventListener('error', () => { img.remove(); thumbInto(box, '', kind); box.dataset.key = key; });
+    box.append(img);
+  } else {
+    const ph = el('span', 'ph'); ph.innerHTML = kind === 'sound' ? ICON.speaker : ICON[kind] || ICON.photo; box.append(ph);
+  }
+}
+/* the screen sends thumbnails relative to its deck folder */
+function thumbUrl(a) { if (!a || !a.thumb) return ''; try { return new URL(a.thumb, (st && st.base) || location.href).href; } catch (e) { return ''; } }
+function card(a) {
+  const b = el('button', 'card'); b.type = 'button'; b.dataset.i = a.i;
+  const th = el('span', 'thumb'); thumbInto(th, thumbUrl(a), a.kind);
+  const badge = el('span', 'badge ' + a.kind); badge.innerHTML = ICON[a.kind]; badge.setAttribute('aria-hidden', 'true');
+  th.append(badge, el('span', 'tag'));
+  b.append(th, el('span', 'name', a.label), el('span', 'kind', KIND[a.kind] + (a.d ? ' · ' + fmt(a.d) : '')));
+  b.setAttribute('aria-label', KIND[a.kind] + ': ' + a.label);
+  b.addEventListener('click', () => { if (st && send({ type: 'act', n: st.n, i: a.i })) buzz(); });
+  return b;
+}
+function answer(o) {
+  const b = el('button', 'ans'); b.type = 'button';
+  if (st.reveal) b.classList.add(o.ok ? 'ok' : 'dim');
+  b.append(el('span', 'L', o.letter), el('span', 't', o.text));
+  if (o.picked) b.append(el('span', 'pk', 'Elegida'));
+  if (o.ok) { b.insertAdjacentHTML('beforeend', ICON.check); b.lastChild.setAttribute('role', 'img'); b.lastChild.setAttribute('aria-label', 'Correcta'); }
+  b.addEventListener('click', () => { if (st && send({ type: 'act', n: st.n, i: o.i })) buzz(); });
+  return b;
+}
+function paintNotes() {
+  $('notes').hidden = !notesOpen;
+  $('b-fold').textContent = notesOpen ? 'Ocultar' : 'Ver notas';
+  $('b-fold').setAttribute('aria-expanded', String(notesOpen));
+}
+function renderState() {
+  $('scroll').hidden = false;
+  $('num').textContent = st.n; $('total').textContent = '/ ' + st.total; $('title').textContent = st.title || '';
+  $('step').textContent = st.steps > 1 ? 'Paso ' + st.step + ' de ' + st.steps : '';
+  $('notes').textContent = st.note || '';
+  paintNotes();
+  /* a screen with the older deck sends no list: then only the notes and the pad are shown */
+  const known = Array.isArray(st.acts), acts = known ? st.acts : [];
+  const answers = Array.isArray(st.answers) ? st.answers : [];
+  /* a quiz step with only answers shows the answers, not an empty list */
+  $('acts-box').hidden = !known || (!acts.length && answers.length > 0);
+  const sig = st.n + '|' + JSON.stringify(acts);
+  if ($('grid').dataset.sig !== sig) { $('grid').dataset.sig = sig; $('grid').replaceChildren(...acts.map(card)); }
+  $('empty').hidden = acts.length > 0;
+  $('count').textContent = acts.length ? (acts.length === 1 ? '1 cosa' : acts.length + ' cosas') : '';
+  $('scroll').classList.toggle('bare', !acts.length);
+  $('ans-box').hidden = !answers.length;
+  $('answers').replaceChildren(...answers.map(answer));
+  $('ans-hint').textContent = st.reveal ? 'Respuesta revelada. Siguiente pasa a la próxima pregunta.'
+    : 'Toca la que digan los alumnos: la pantalla la marca y revela la correcta.';
+  $('needs-tap').hidden = !st.needsTap;
+  renderNow();
+}
+function renderNow() {
+  const now = st && st.now;
+  document.querySelectorAll('#grid .card').forEach(c => {
+    const on = !!now && Number(c.dataset.i) === now.i;
+    c.classList.toggle('on', on);
+    if (on) c.querySelector('.tag').textContent = now.kind === 'sound' ? (now.paused ? 'En pausa' : 'Sonando') : 'En pantalla';
+  });
+  if (!now) { $('dock').hidden = true; return; }
+  const a = (st.acts || []).find(x => x.i === now.i);
+  $('dock').hidden = false;
+  thumbInto($('dk-thumb'), thumbUrl(a), now.kind);
+  $('dk-name').textContent = now.label || (a && a.label) || KIND[now.kind] || '';
+  const timed = now.kind !== 'photo' && now.t != null;
+  $('dk-time').hidden = $('dk-bar').hidden = $('dk-back').hidden = $('dk-play').hidden = !timed;
+  if (timed) {
+    $('dk-time').textContent = fmt(now.t) + (now.d ? ' / ' + fmt(now.d) : '');
+    $('dk-fill').style.width = (now.d ? Math.min(100, now.t / now.d * 100) : 0) + '%';
+    $('dk-play').innerHTML = (now.paused ? ICON.play : ICON.pause) + (now.paused ? 'Seguir' : 'Pausa');
+  }
+  $('dk-close').innerHTML = now.kind === 'sound' ? ICON.stop + 'Parar' : ICON.close + 'Cerrar';
+}
 
 function connect(c) {
   code = c.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -117,10 +309,13 @@ function connect(c) {
     else if (m.type === 'state') {
       if (m.owner && m.owner !== me) { denied = true; paint(); return; }
       denied = false; screens = Math.max(screens, 1);
-      $('num').textContent = m.n; $('total').textContent = '/ ' + m.total; $('title').textContent = m.title || '';
-      $('step').textContent = m.steps > 1 ? 'Paso ' + m.step + ' de ' + m.steps : '';
-      $('notes').textContent = m.note || '';
-      paint();
+      st = m; noteParts = m.noteParts ? [] : null; renderState(); paint();
+    }
+    else if (m.type === 'now' && st && m.n === st.n) { st.now = m.now; renderNow(); }
+    /* a long note comes apart, in pieces, right after its state */
+    else if (m.type === 'note' && st && m.n === st.n && noteParts) {
+      noteParts[m.part] = m.text;
+      if (noteParts.filter(x => x != null).length === m.parts) { st.note = noteParts.join(''); $('notes').textContent = st.note; }
     }
   };
   ws.onclose = () => { ws = null; paint(); setTimeout(() => connect(code), retry); retry = Math.min(retry * 2, 8000); };
@@ -130,24 +325,44 @@ function paint() {
   if (!ws || ws.readyState !== 1) return setStatus('Reconectando…', 'warn');
   if (denied) return setStatus('Otro teléfono es el mando', 'bad');
   if (!screens) return setStatus('Pantalla no encontrada', 'warn');
-  setStatus('Conectado ✓', 'ok');
+  setStatus('Conectado', 'ok');
 }
-function nav(dir) {
-  if (send({ type: 'nav', dir })) { if (navigator.vibrate) navigator.vibrate(12); }
+function nav(dir) { if (send({ type: 'nav', dir })) buzz(); }
+function ctl(op) {
+  if (!send({ type: 'ctl', op })) return;
+  buzz();
+  /* answer at once; the screen confirms a moment later */
+  if (st && st.now) {
+    if (op === 'toggle') st.now.paused = !st.now.paused;
+    if (op === 'back10' && st.now.t != null) st.now.t = Math.max(0, st.now.t - 10);
+    if (op === 'close') st.now = null;
+    renderNow();
+  }
 }
 async function keepAwake() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); if (code && (!ws || ws.readyState > 1)) connect(code); } });
 
 $('next').addEventListener('click', () => nav(1));
 $('prev').addEventListener('click', () => nav(-1));
+$('dk-play').addEventListener('click', () => ctl('toggle'));
+$('dk-back').addEventListener('click', () => ctl('back10'));
+$('dk-close').addEventListener('click', () => ctl('close'));
+$('b-fold').addEventListener('click', () => { notesOpen = !notesOpen; store.set('mando-notes', notesOpen ? '1' : '0'); paintNotes(); });
 $('b-notes').addEventListener('click', () => send({ type: 'notes' }));
-$('b-change').addEventListener('click', () => { if (ws) { ws.onclose = null; ws.close(); ws = null; } showRemote(false); setStatus('Sin conectar'); $('code').focus(); });
+$('b-change').addEventListener('click', () => { if (ws) { ws.onclose = null; ws.close(); ws = null; } st = null; showRemote(false); setStatus('Sin conectar'); $('code').focus(); });
 $('connect').addEventListener('click', () => connect($('code').value));
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') connect($('code').value); });
-let sx = null;
-document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-document.addEventListener('touchend', e => { if (sx == null || $('pad').hidden) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) nav(dx < 0 ? 1 : -1); sx = null; });
+/* a clear sideways swipe also moves the slides */
+let sx = null, sy = null;
+document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (sx == null || $('pad').hidden) { sx = null; return; }
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) nav(dx < 0 ? 1 : -1);
+  sx = null;
+});
 
+paintNotes();
 const fromUrl = new URLSearchParams(location.search).get('c');
 const saved = fromUrl || store.get('mando-code');
 if (saved) { $('code').value = saved; connect(saved); } else showRemote(false);

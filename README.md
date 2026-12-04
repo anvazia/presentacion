@@ -4,6 +4,7 @@ Diaporamas animados para mis clases de español en el Collège Stephen Hawking.
 
 - «¡Hola, soy Andy!» (Me presento): https://presentacion.andygabriel.com/yo/
 - «¡Viva Cuba!»: https://presentacion.andygabriel.com/cuba/
+- «Danza y música cubana»: https://presentacion.andygabriel.com/baile/
 - Mando desde el teléfono: https://presentacion.andygabriel.com/mando/
 
 La raíz (https://presentacion.andygabriel.com/) redirige a `/yo/` para que los enlaces antiguos sigan funcionando.

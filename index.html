@@ -3,13 +3,643 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Presentaciones de Andy</title>
-<meta http-equiv="refresh" content="0; url=yo/">
-<script>location.replace('yo/' + location.hash);</script>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#dceeff;font:600 18px/1.4 system-ui,sans-serif;color:#000}a{color:#000}</style>
+<script>if (/^#slide-\d+/.test(location.hash)) location.replace("yo/" + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collège Stephen Hawking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #141414;
+  --mute: #4a5163;
+  --paper: #fbf8f1;
+  --cu-blue: #002a8f;
+  --cu-red: #cf142b;
+  --out: cubic-bezier(.16, 1, .3, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --bw: 300px;
+  --bh: 169px;
+  --d: 15px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: #c9d3e8;
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Cuban flag behind frosted glass */
+.flag {
+  position: fixed;
+  left: -80px; top: -80px;
+  width: calc(100% + 160px); height: calc(100% + 160px);
+  filter: blur(34px) saturate(1.05);
+  z-index: 0;
+}
+.glass {
+  position: fixed; inset: 0; z-index: 1;
+  background: rgba(255, 255, 255, .42);
+}
+
+/* Small deck stickers floating in the background (above the glass, behind the books) */
+.stickers { position: fixed; inset: 0; z-index: 2; pointer-events: none; transition: opacity .5s; }
+.stk { position: absolute; left: var(--x); top: var(--y); width: var(--w); transform: translate(-50%, -50%) rotate(var(--rot)); }
+.stk-in { animation: pop .8s var(--spring) both; animation-delay: var(--d1); }
+.stk img { display: block; width: 100%; height: auto; animation: bob var(--dur) ease-in-out infinite alternate; animation-delay: var(--d2); -webkit-user-drag: none; }
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes bob { from { transform: translateY(-5px) rotate(-3deg); } to { transform: translateY(5px) rotate(3deg); } }
+body.focus .stickers { opacity: .45; }
+
+/* Hero copy */
+.hero {
+  position: fixed; inset: 0; z-index: 2;
+  display: grid; place-items: center;
+  pointer-events: none;
+  transition: opacity .5s var(--out), transform .7s var(--out);
+}
+.title {
+  margin: 0;
+  font-family: "Bowlby One", Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  text-align: center;
+  font-size: clamp(38px, 5.4vw, 104px);
+  line-height: .98;
+  letter-spacing: -.01em;
+}
+.ln { display: block; overflow: hidden; white-space: nowrap; padding: .16em .1em .02em; margin-top: -.12em; }
+.ln > span { display: inline-block; transform: translateY(110%); animation: rise 1s var(--out) forwards; }
+.row { display: block; }
+.row .ln { display: inline-block; }
+.row .ln:first-child { padding-right: 0; }
+.row .ln:last-child { padding-left: 0; }
+.row .ln > span { animation-delay: .12s; }
+@keyframes rise { to { transform: none; } }
+body.focus .hero { opacity: 0; transform: scale(.96); }
+
+/* Book stage */
+#stage {
+  position: fixed; inset: 0; z-index: 3;
+  perspective: 1900px;
+  touch-action: none;
+}
+.shadow {
+  position: absolute; left: 0; top: 0;
+  width: var(--bw); height: calc(var(--bh) * .22);
+  border-radius: 50%;
+  background: rgba(16, 28, 64, .30);
+  filter: blur(16px);
+  transform-origin: 0 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.book {
+  position: absolute; left: 0; top: 0;
+  width: var(--bw); height: var(--bh);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  cursor: grab;
+  touch-action: none;
+}
+.book.dragging { cursor: grabbing; }
+.b3d { position: absolute; inset: 0; transform-style: preserve-3d; --open: 0; --r: calc(var(--bw) * .05); }
+.f { position: absolute; left: 50%; top: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.front {
+  width: var(--bw); height: var(--bh);
+  margin: calc(var(--bh) / -2) 0 0 calc(var(--bw) / -2);
+  transform-origin: left center;
+  transform: translateZ(calc(var(--d) / 2)) rotateY(calc(var(--open) * -158deg));
+  transform-style: preserve-3d;
+  backface-visibility: visible; -webkit-backface-visibility: visible;
+}
+.cv, .inside {
+  position: absolute; inset: 0;
+  border-radius: var(--r);
+  overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.cv { background: var(--cover); }
+.cv img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+.inside { transform: rotateY(180deg); background: var(--end); }
+.page1 {
+  width: calc(var(--bw) - 6px); height: calc(var(--bh) - 6px);
+  margin: calc((var(--bh) - 6px) / -2) 0 0 calc(var(--bw) / -2 + 3px);
+  transform: translateZ(calc(var(--d) / 2 - 1.5px));
+  background: var(--paper);
+  border-radius: calc(var(--r) * .8);
+  padding: 7% 8% 6% 10%;
+  display: flex; flex-direction: column;
+  font-size: calc(var(--bw) * .036);
+}
+.page1 small { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .78em; color: var(--mute); }
+.page1 b { font-family: "Bowlby One", Impact, sans-serif; font-weight: 400; font-size: 1.9em; line-height: 1; margin: .5em 0 .45em; text-transform: uppercase; }
+.page1 p { margin: 0; font-size: 1em; line-height: 1.35; color: #333; }
+.page1 em { margin-top: auto; font-style: normal; font-size: .85em; color: var(--mute); }
+.back {
+  width: var(--bw); height: var(--bh);
+  margin: calc(var(--bh) / -2) 0 0 calc(var(--bw) / -2);
+  transform: translateZ(calc(var(--d) / -2)) rotateY(180deg);
+  background: var(--spine);
+  border-radius: var(--r);
+}
+.spine {
+  width: var(--d); height: calc(var(--bh) - 2 * var(--r));
+  margin: calc(var(--bh) / -2 + var(--r)) 0 0 calc(var(--d) / -2);
+  transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2));
+  background: var(--spine);
+}
+.fore {
+  width: var(--d); height: calc(var(--bh) - 2 * var(--r));
+  margin: calc(var(--bh) / -2 + var(--r)) 0 0 calc(var(--d) / -2);
+  transform: rotateY(90deg) translateZ(calc(var(--bw) / 2 - 3px));
+  background: repeating-linear-gradient(90deg, #f6f1e5 0 1px, #d8d0bf 1px 2px);
+}
+.top, .bottom {
+  width: calc(var(--bw) - 2 * var(--r)); height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--bw) / -2 + var(--r));
+  background: repeating-linear-gradient(0deg, #f6f1e5 0 1px, #d8d0bf 1px 2px);
+}
+.top { transform: rotateX(90deg) translateZ(calc(var(--bh) / 2 - 3px)); }
+.bottom { transform: rotateX(-90deg) translateZ(calc(var(--bh) / 2 - 3px)); }
+
+/* Tooltip */
+.tip {
+  position: fixed; left: 0; top: 0; z-index: 20;
+  background: var(--ink); color: #fff;
+  font: 600 13px/1 Inter, sans-serif;
+  padding: 9px 14px; border-radius: 999px;
+  pointer-events: none; white-space: nowrap;
+  opacity: 0; transition: opacity .15s;
+}
+.tip.on { opacity: 1; }
+
+/* Focus panel */
+.panel {
+  position: fixed; z-index: 10;
+  left: 58%; top: 50%;
+  width: min(36vw, 520px);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.panel > * { opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .5s var(--out); }
+body.focus .panel { pointer-events: auto; }
+body.focus .panel > * { opacity: 1; transform: none; }
+body.focus .panel > :nth-child(1) { transition-delay: .25s; }
+body.focus .panel > :nth-child(2) { transition-delay: .32s; }
+body.focus .panel > :nth-child(3) { transition-delay: .39s; }
+.p-title {
+  margin: 0 0 .35em;
+  font-family: "Bowlby One", Impact, sans-serif; font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(32px, 3.6vw, 60px); line-height: 1;
+}
+.p-note { margin: 0 0 28px; font-size: 18px; line-height: 1.45; color: var(--ink); max-width: 30em; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 52px; padding: 0 26px;
+  border-radius: 999px; border: 1px solid var(--ink);
+  background: var(--ink); color: #fff;
+  font: 600 16px/1 Inter, sans-serif;
+  text-decoration: none; cursor: pointer;
+}
+.btn svg { width: 18px; height: 18px; transition: transform .35s var(--spring); }
+@media (hover: hover) { .btn:hover svg { transform: rotate(-45deg); } }
+.btn[aria-disabled="true"] { background: rgba(255, 255, 255, .7); color: var(--mute); cursor: default; }
+.btn[aria-disabled="true"] svg { display: none; }
+
+/* Focus controls */
+.ctl {
+  position: fixed; z-index: 11;
+  display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--ink);
+  cursor: pointer; padding: 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s;
+}
+body.focus .ctl { opacity: 1; pointer-events: auto; }
+.close { left: 24px; top: 24px; width: 48px; height: 48px; background: var(--ink); color: #fff; }
+.nav { bottom: 28px; width: 46px; height: 46px; background: rgba(255, 255, 255, .8); color: var(--ink); }
+.nav.prev { left: calc(50% - 54px); }
+.nav.next { left: calc(50% + 8px); }
+.ctl svg { width: 20px; height: 20px; }
+
+.hints {
+  position: fixed; left: 24px; bottom: 22px; z-index: 5;
+  font: 500 13px/1 Inter, sans-serif; color: var(--ink); opacity: .7;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+body.focus .hints { opacity: 0; }
+.h-mob { display: none; }
+
+@media (max-width: 759px) {
+  .hints { left: 0; right: 0; bottom: 9vh; text-align: center; }
+  .h-desk { display: none; }
+  .h-mob { display: inline; }
+  .stk { left: var(--mx); top: var(--my); width: var(--mw); }
+  .stk.no-m { display: none; }
+  .hero { place-items: start center; padding-top: 12vh; }
+  .title { font-size: 12vw; }
+  .row .ln { display: block; }
+  .row .ln:last-child > span { animation-delay: .22s; }
+  .panel { left: 20px; right: 20px; top: 54%; width: auto; transform: none; text-align: center; }
+  .p-note { display: none; }
+  .flag { filter: blur(24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ln > span { animation-duration: .01s; }
+  .stk img { animation: none; }
+}
+</style>
 </head>
 <body>
-<p>La presentación está ahora en <a href="yo/">presentacion.andygabriel.com/yo</a>.</p>
+<svg class="flag" id="flag" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="1000" height="500" fill="#002a8f"/>
+  <rect y="100" width="1000" height="100" fill="#fff"/>
+  <rect y="300" width="1000" height="100" fill="#fff"/>
+  <path d="M0 0 L433 250 L0 500 Z" fill="#cf142b"/>
+  <polygon id="star" fill="#fff"/>
+</svg>
+<div class="glass" aria-hidden="true"></div>
+
+<div class="stickers" id="stickers" aria-hidden="true"></div>
+
+<main class="hero">
+  <h1 class="title"><span class="ln"><span>Collège</span></span><span class="row"><span class="ln"><span>Stephen</span></span> <span class="ln"><span>Hawking</span></span></span></h1>
+</main>
+
+<div id="stage" aria-label="Diaporamas"></div>
+<div class="tip" id="tip"></div>
+<noscript><p style="position:fixed;z-index:30;left:0;right:0;bottom:24px;text-align:center;font:600 18px Inter,sans-serif"><a href="yo/">¡Hola, soy Andy!</a> · <a href="cuba/">¡Viva Cuba!</a> · <a href="baile/">Danza y música cubana</a></p></noscript>
+
+<aside class="panel" id="panel" aria-live="polite">
+  <h2 class="p-title" id="pTitle"></h2>
+  <p class="p-note" id="pNote"></p>
+  <div><a class="btn" id="pOpen" href="#">Abrir · Ouvrir
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a></div>
+</aside>
+
+<button class="ctl close" id="close" aria-label="Cerrar">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button>
+<button class="ctl nav prev" id="prev" aria-label="Anterior">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+</button>
+<button class="ctl nav next" id="next" aria-label="Siguiente">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</button>
+
+<div class="hints"><span class="h-desk">Arrastra para lanzar · Rueda para girar · Clic para abrir</span><span class="h-mob">Desliza para girar · Toca para abrir</span></div>
+
+<script>
+(() => {
+  const DECKS = [
+    { key: "andy", title: "¡Hola, soy Andy!", note: "¡Hola! · Bonjour · Hello", url: "yo/",
+      cover: "#dceeff", spine: "#4da2ff", end: "#ffd731" },
+    { key: "cuba", title: "¡Viva Cuba!", note: "La capital · el transporte · el uniforme · las fiestas", url: "cuba/",
+      cover: "#dceeff", spine: "#002a8f", end: "#cf142b" },
+    { key: "baile", title: "Danza y música cubana", note: "Ritmo · Sabor · Energía", url: "baile/",
+      cover: "#8c2a37", spine: "#cf142b", end: "#ffd731" },
+    { key: "regueton", title: "¿Es reguetón o no?", note: "Escuchar · Opinar · Bailar", url: null,
+      cover: "#ffd731", spine: "#e0b400", end: "#5c4ade" },
+  ];
+  const TILTS = [-9, 7, -6, 8, -7, 6, -10, 5];
+
+  // Background stickers: file, desktop x% y% size(px at 1440 wide) rotation, phone x% y% size(vw) or null
+  const STICKERS = [
+    ["almendron", 7, 12, 104, -8, 14, 5, 19],
+    ["cara-adios", 21, 7, 84, 6, 46, 4.5, 14],
+    ["capitolio", 37, 14, 104, -4, 50, 37.5, 18],
+    ["bongo", 56, 8, 80, 10, 9, 37, 14],
+    ["emoji-star-struck", 73, 12, 58, -10, 70, 95, 10],
+    ["bandera-cubana", 89, 9, 92, 8, 84, 6, 16],
+    ["ilu-maracas", 63, 24, 60, 14, null],
+    ["cocotaxi", 95, 32, 90, -6, 15, 81, 18],
+    ["cara-pulgar", 93, 63, 90, 7, 91, 37, 15],
+    ["emoji-sparkles", 77, 71, 52, 0, null],
+    ["guagua", 85, 86, 104, -5, 84, 80, 19],
+    ["emoji-musical-notes", 69, 93, 58, 9, 30, 95, 10],
+    ["parrandas-carroza", 55, 90, 92, -7, null],
+    ["cara-sonrisa", 33, 91, 84, 5, 50, 82, 13],
+    ["emoji-party-popper", 27, 71, 56, -12, null],
+    ["camioneta", 15, 86, 104, -6, null],
+    ["faro-morro", 4, 64, 64, -4, 6, 94, 8],
+    ["palma-real", 12, 38, 80, 6, 94, 94, 11],
+    ["gente-confeti", 24, 26, 96, -6, null],
+  ];
+  const stickerLayer = document.getElementById("stickers");
+  STICKERS.forEach(([f, x, y, w, rot, px2, py2, pw], k) => {
+    const el = document.createElement("div");
+    el.className = "stk" + (px2 == null ? " no-m" : "");
+    el.style.cssText = `--x:${x}%;--y:${y}%;--w:${(w / 14.4).toFixed(2)}vw;--rot:${rot}deg;` +
+      (px2 == null ? "" : `--mx:${px2}%;--my:${py2}%;--mw:${pw}vw;`) +
+      `--d1:${(.55 + k * .05).toFixed(2)}s;--d2:${(-(k * 1.37) % 7).toFixed(2)}s;--dur:${(5 + (k * 0.83) % 4).toFixed(2)}s`;
+    el.innerHTML = `<div class="stk-in"><img src="inicio/stk/st-${f}.webp" alt="" draggable="false"></div>`;
+    stickerLayer.append(el);
+  });
+
+  // White star of the flag
+  (() => {
+    const cx = 144.3, cy = 250, R = 64, r = 24.5, pts = [];
+    for (let k = 0; k < 10; k++) {
+      const a = (-90 + k * 36) * Math.PI / 180, rr = k % 2 ? r : R;
+      pts.push((cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1));
+    }
+    document.getElementById("star").setAttribute("points", pts.join(" "));
+  })();
+
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage"), tip = $("tip");
+  const KEYS = ["x", "y", "z", "rx", "ry", "rz", "s", "o", "open"];
+  const K = { x: 120, y: 120, z: 140, rx: 160, ry: 160, rz: 120, s: 170, o: 90, open: 110 };
+  const C = { x: 17, y: 17, z: 20, rx: 18, ry: 18, rz: 15, s: 21, o: 19, open: 20 };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  let W, H, BW, BH, D, mobile, ring;
+  let mx = .5, my = .5, px = -9999, py = -9999, pointerIn = false;
+  let phase = 0, phaseV = 0, hover = null, focus = null, drag = null, spin = null;
+  let snapTarget = 0, lastInteract = performance.now();
+
+  // Build books
+  const books = DECKS.map((d, i) => {
+    const el = document.createElement("div");
+    el.className = "book";
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", d.title);
+    el.tabIndex = 0;
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openFocus(i); } });
+    el.innerHTML = `
+      <div class="b3d" style="--cover:${d.cover};--spine:${d.spine};--end:${d.end}">
+        <div class="f back"></div>
+        <div class="f spine"></div>
+        <div class="f fore"></div>
+        <div class="f top"></div>
+        <div class="f bottom"></div>
+        <div class="f page1"><small>Collège Stephen Hawking</small><b>${d.title}</b><p>${d.note}</p><em>Andy · 2026</em></div>
+        <div class="f front"><div class="cv"><img src="inicio/covers/${d.key}.jpg" alt="" draggable="false"></div><div class="inside"></div></div>
+      </div>`;
+    const sh = document.createElement("div");
+    sh.className = "shadow";
+    stage.append(sh, el);
+    const tilt = TILTS[i % TILTS.length];
+    const p = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: tilt, s: .15, o: 0, open: 0 };
+    const b = { d, el, sh, b3d: el.firstElementChild, tilt, seed: Math.sin(i * 91.7) * .5 + .5,
+      p, v: Object.fromEntries(KEYS.map((k) => [k, 0])), t: { ...p }, released: false, opened: false, dragging: false };
+    el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !mobile && !drag && focus === null) { hover = i; showTip(d.title); } });
+    el.addEventListener("pointerleave", () => { if (hover === i) { hover = null; hideTip(); } });
+    el.addEventListener("pointerdown", (e) => onBookDown(e, i));
+    return b;
+  });
+  const n = books.length;
+
+  function layout() {
+    W = innerWidth; H = innerHeight; mobile = W < 760;
+    BW = mobile ? Math.min(W * .78, 340) : clamp(W * .17, 200, 330);
+    BH = BW * 9 / 16; D = Math.max(3, BW * .022);
+    const r = document.documentElement.style;
+    r.setProperty("--bw", BW + "px"); r.setProperty("--bh", BH + "px"); r.setProperty("--d", D + "px");
+    // Portrait screens: stretch the flag so all five stripes and the triangle stay visible; keep the star round
+    const portrait = W / H < 1.3, star = $("star");
+    $("flag").setAttribute("preserveAspectRatio", portrait ? "none" : "xMidYMid slice");
+    if (portrait) star.setAttribute("transform", `translate(144.3 250) scale(1 ${((W / 1000) / (H / 500)).toFixed(3)}) translate(-144.3 -250)`);
+    else star.removeAttribute("transform");
+    buildRing();
+    fitTitle();
+  }
+
+  // Keep the school name as big as possible while staying inside the ring
+  function fitTitle() {
+    const el = document.querySelector(".title");
+    el.style.fontSize = "";
+    const w = el.getBoundingClientRect().width;
+    const max = mobile ? W - 40 : 2 * (ring.a - BW * .62) - 32;
+    if (w > max) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * max / w).toFixed(1) + "px";
+  }
+
+  // Rounded-rectangle ring (superellipse, exponent .5), sampled and parameterised by arc length
+  function buildRing() {
+    const a = mobile ? .5 * W + BW * .3 : .40 * W, b = mobile ? .38 * H : .38 * H, cx = W / 2, cy = H * .5;
+    const N = 720, pts = [], cum = [0];
+    let len = 0;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+      const x = cx + a * Math.sign(c) * Math.pow(Math.abs(c), .5);
+      const y = cy + b * Math.sign(s) * Math.pow(Math.abs(s), .5);
+      if (i) { len += Math.hypot(x - pts[i - 1].x, y - pts[i - 1].y); cum.push(len); }
+      pts.push({ x, y });
+    }
+    ring = { pts, cum, len, a };
+  }
+  function ringAt(u) {
+    u = ((u % 1) + 1) % 1;
+    const target = u * ring.len, cum = ring.cum;
+    let lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] < target) lo = mid; else hi = mid; }
+    const f = (target - cum[lo]) / Math.max(1e-6, cum[hi] - cum[lo]);
+    const A = ring.pts[lo], B = ring.pts[hi];
+    return { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f };
+  }
+
+  function focusScale(opened) {
+    if (mobile) return opened ? Math.min(1.9, (W * .9) / (1.85 * BW), (H * .32) / BH)
+                              : Math.min(2.2, (W * .84) / BW, (H * .32) / BH);
+    return opened ? Math.min(2.0, (W * .56 - 60) / (1.9 * BW), (H * .5) / BH)
+                  : Math.min(2.4, (W * .55 - 72) / BW, (H * .56) / BH);
+  }
+
+  function targets(t) {
+    books.forEach((b, i) => {
+      const T = b.t;
+      if (!b.released) {
+        Object.assign(T, { x: W / 2, y: H * .5, z: 0, rx: 0, ry: 0, rz: b.tilt, s: .15, o: 0, open: 0 });
+        if (t > .25 + i * .07) { b.released = true; b.v.rz += (b.seed - .5) * 260; b.v.z += 260; }
+        return;
+      }
+      if (focus !== null) {
+        if (i === focus) {
+          // Closed: the cover (first slide) shown big. Opened: smaller, shifted so the swung cover stays on screen.
+          const s = focusScale(b.opened), bws = BW * s;
+          if (mobile) T.x = b.opened ? W / 2 + bws * .41 : W / 2;
+          else T.x = b.opened ? Math.max(bws * 1.42 + 30, W * .56 - bws / 2 - 24) : W * .55 - bws / 2 - 24;
+          T.y = mobile ? H * .34 : H * .5;
+          T.z = 120; T.s = s; T.o = 1; T.rz = 0;
+          T.rx = mobile ? 0 : (my - .5) * -6; T.ry = mobile ? 0 : (b.opened ? -12 : -4) + (mx - .5) * 8;
+          T.open = b.opened ? .92 : 0;
+        } else {
+          const a = Math.atan2(b.p.y - H / 2, b.p.x - W / 2);
+          T.x = W / 2 + Math.cos(a) * W * .62; T.y = H / 2 + Math.sin(a) * H * .62;
+          T.z = -80; T.s = .8; T.o = 0; T.open = 0;
+        }
+        return;
+      }
+      if (mobile) {
+        // Phone: 3D carousel under the title; the front deck is big and straight, the others peek behind it
+        const ang = phase + i * Math.PI * 2 / n, c = Math.cos(ang), sn = Math.sin(ang), front = (c + 1) / 2;
+        Object.assign(T, { x: W / 2 + sn * W * .42, y: H * .6 - (1 - c) * H * .045 + Math.sin(t * .7 + i * 1.7) * 3,
+          z: (c - 1) * 260, s: .72 + .28 * front, o: 1, rx: 0, ry: -sn * 32, rz: b.tilt * .3 * (1 - front), open: 0 });
+        return;
+      }
+      const home = ringAt(phase / (Math.PI * 2) + i / n);
+      const depth = .6 + b.seed * .8;
+      let x = home.x + (mx - .5) * -38 * depth;
+      let y = home.y + (my - .5) * -26 * depth + Math.sin(t * .7 + i * 1.7) * 5;
+      const rz = b.tilt + Math.sin(t * .5 + i * 1.3) * 2;
+      if (pointerIn && hover !== i && !b.dragging) {
+        const dx = x - px, dy = y - py, d = Math.hypot(dx, dy), R = 1.25 * BW;
+        if (d < R && d > 0) { const f = 1 - d / R; x += dx / d * f * .35 * BW; y += dy / d * f * .35 * BW; }
+      }
+      Object.assign(T, { x, y, z: 0, s: 1, o: 1, rx: (my - .5) * -16, ry: (mx - .5) * 22, rz, open: 0 });
+      if (hover === i && !drag) { T.z = 70; T.s = 1.07; T.rz = rz * .45; T.open = .06; }
+      if (b.dragging) { T.z = 110; T.s = 1.1; T.rz = b.tilt + drag.vx * 2.2; T.ry = drag.vx * 3; T.rx = -drag.vy * 3; }
+    });
+  }
+
+  function render(b) {
+    const p = b.p, o = clamp(p.o, 0, 1);
+    b.el.style.transform = `translate3d(${p.x - BW / 2}px,${p.y - BH / 2}px,${p.z}px) rotateZ(${p.rz}deg) rotateX(${p.rx}deg) rotateY(${p.ry}deg) scale(${p.s})`;
+    b.el.style.opacity = o;
+    b.el.style.zIndex = String(1000 + Math.round(p.z));
+    b.el.style.pointerEvents = o < .2 ? "none" : "";
+    b.b3d.style.setProperty("--open", clamp(p.open, 0, 1).toFixed(4));
+    const lift = Math.max(0, p.z);
+    b.sh.style.transform = `translate3d(${p.x - BW * .45 * p.s}px,${p.y + BH * .42 * p.s + 8 + lift * .16}px,0) scale(${.9 * p.s},${p.s})`;
+    b.sh.style.opacity = o * clamp(.8 - lift / 320, 0, .8) * clamp(1 + p.z / 200, 0, 1);
+  }
+
+  let last = performance.now();
+  const t0 = last;
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, .033); last = now;
+    const t = (now - t0) / 1000;
+    if (focus === null) {
+      if (mobile) {
+        const stepA = Math.PI * 2 / n;
+        if (!spin && now - lastInteract > 4200) { snapTarget = Math.round(phase / stepA) * stepA - stepA; lastInteract = now; }
+        if (!spin) phase += (snapTarget - phase) * Math.min(1, dt * 5);
+      } else phase += .035 * dt + phaseV;
+    }
+    phaseV *= .93;
+    targets(t);
+    stickerLayer.style.transform = `translate(${((mx - .5) * -14).toFixed(1)}px,${((my - .5) * -10).toFixed(1)}px)`;
+    const h = dt / 4;
+    for (const b of books) {
+      for (let s = 0; s < 4; s++) {
+        for (const k of KEYS) {
+          if (b.dragging && (k === "x" || k === "y")) continue;
+          const a = K[k] * (b.t[k] - b.p[k]) - C[k] * b.v[k];
+          b.v[k] += a * h; b.p[k] += b.v[k] * h;
+        }
+      }
+      render(b);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // Tooltip
+  function showTip(text) { tip.textContent = text; tip.classList.add("on"); moveTip(); }
+  function hideTip() { tip.classList.remove("on"); }
+  function moveTip() { tip.style.transform = `translate(${px + 16}px,${py + 18}px)`; }
+
+  // Pointer
+  addEventListener("pointermove", (e) => {
+    px = e.clientX; py = e.clientY; mx = px / W; my = py / H; pointerIn = true;
+    if (tip.classList.contains("on")) moveTip();
+    if (drag) {
+      const b = books[drag.i], now = performance.now();
+      const f = Math.max(1, now - drag.lt) / 16.67;
+      drag.vx = drag.vx * .6 + ((e.clientX - drag.lx) / f) * .4;
+      drag.vy = drag.vy * .6 + ((e.clientY - drag.ly) / f) * .4;
+      drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
+      drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy));
+      b.p.x = e.clientX + drag.ox; b.p.y = e.clientY + drag.oy; b.v.x = 0; b.v.y = 0;
+    } else if (spin) {
+      if (mobile) phase += (e.clientX - spin.lx) / (W * .42);
+      else phaseV += (e.clientX - spin.lx) * .0006 * (e.clientY < H / 2 ? 1 : -1);
+      spin.moved = Math.max(spin.moved, Math.abs(e.clientX - spin.sx) + Math.abs(e.clientY - spin.sy));
+      spin.lx = e.clientX;
+    }
+  });
+  document.documentElement.addEventListener("pointerleave", () => { pointerIn = false; });
+
+  function onBookDown(e, i) {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    if (focus !== null) {
+      if (i === focus) { books[i].opened = !books[i].opened; }
+      return;
+    }
+    if (mobile) { spin = { sx: e.clientX, sy: e.clientY, lx: e.clientX, moved: 0, book: i }; lastInteract = performance.now(); return; }
+    const b = books[i];
+    drag = { i, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(),
+      ox: b.p.x - e.clientX, oy: b.p.y - e.clientY, vx: 0, vy: 0, moved: 0 };
+    b.dragging = true; b.el.classList.add("dragging"); hideTip();
+    b.el.setPointerCapture(e.pointerId);
+  }
+  addEventListener("pointerup", (e) => {
+    if (drag) {
+      const b = books[drag.i];
+      b.dragging = false; b.el.classList.remove("dragging");
+      if (drag.moved < 6) openFocus(drag.i);
+      else { b.v.x = drag.vx * 60; b.v.y = drag.vy * 60; }
+      drag = null;
+      return;
+    }
+    if (spin) {
+      if (focus !== null && spin.moved < 6) closeFocus();
+      else if (focus === null && spin.book != null && spin.moved < 6) openFocus(spin.book);
+      if (mobile) { const stepA = Math.PI * 2 / n; snapTarget = Math.round(phase / stepA) * stepA; lastInteract = performance.now(); }
+      spin = null;
+    }
+  });
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target !== stage) return;
+    spin = { sx: e.clientX, sy: e.clientY, lx: e.clientX, moved: 0, book: null };
+    lastInteract = performance.now();
+  });
+  addEventListener("wheel", (e) => { if (focus === null) phaseV += e.deltaY * .00009; }, { passive: true });
+
+  // Focus
+  function openFocus(i) {
+    if (focus !== null) books[focus].opened = false;
+    focus = i; hover = null; hideTip();
+    const d = books[i].d;
+    $("pTitle").textContent = d.title;
+    $("pNote").textContent = d.note;
+    const a = $("pOpen");
+    if (d.url) { a.href = d.url; a.removeAttribute("aria-disabled"); a.firstChild.textContent = "Abrir · Ouvrir "; }
+    else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.firstChild.textContent = "Pronto · Bientôt "; }
+    document.body.classList.add("focus");
+    books.forEach((b, k) => { if (k !== i) { b.v.rz += (b.seed - .5) * 400; } });
+  }
+  function closeFocus() {
+    if (focus === null) return;
+    books[focus].opened = false;
+    focus = null;
+    document.body.classList.remove("focus");
+    lastInteract = performance.now();
+    books.forEach((b) => { b.v.rz += (b.seed - .5) * 300; b.v.z += 120; });
+  }
+  function step(dir) { if (focus !== null) openFocus((focus + dir + n) % n); }
+  $("close").addEventListener("click", closeFocus);
+  $("prev").addEventListener("click", () => step(-1));
+  $("next").addEventListener("click", () => step(1));
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeFocus();
+    else if (e.key === "ArrowRight") step(1);
+    else if (e.key === "ArrowLeft") step(-1);
+  });
+
+  addEventListener("resize", layout);
+  layout();
+  if (document.fonts) document.fonts.ready.then(fitTitle);
+  books.forEach((b) => { b.p.x = W / 2; b.p.y = H * .5; });
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>

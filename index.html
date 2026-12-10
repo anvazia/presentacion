@@ -305,7 +305,7 @@ body.focus .hints { opacity: 0; }
       cover: "#dceeff", spine: "#002a8f", end: "#cf142b" },
     { key: "baile", title: "Danza y música cubana", note: "Ritmo · Sabor · Energía", url: "baile/",
       cover: "#8c2a37", spine: "#cf142b", end: "#ffd731" },
-    { key: "regueton", title: "¿Es reguetón o no?", note: "Escuchar · Opinar · Bailar", url: null,
+    { key: "regueton", title: "¿Es reguetón o no?", note: "Escuchar · Opinar · Bailar", url: "regueton/",
       cover: "#ffd731", spine: "#e0b400", end: "#5c4ade" },
   ];
   const TILTS = [-9, 7, -6, 8, -7, 6, -10, 5];
@@ -570,7 +570,7 @@ body.focus .hints { opacity: 0; }
     if (e.button !== 0) return;
     e.preventDefault(); e.stopPropagation();
     if (focus !== null) {
-      if (i === focus) { books[i].opened = !books[i].opened; }
+      if (i === focus && books[i].d.url) location.href = books[i].d.url;
       return;
     }
     if (mobile) { spin = { sx: e.clientX, sy: e.clientY, lx: e.clientX, moved: 0, book: i }; lastInteract = performance.now(); return; }

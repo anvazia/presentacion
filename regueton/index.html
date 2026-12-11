@@ -262,14 +262,28 @@ button.chip.playing svg path{fill:#fff}
 /* oval example box: same look as the speech bubble, without the tail */
 .bubble.oval{border-radius:999px;padding:30px 64px;text-align:center}
 .bubble.oval::after{display:none}
+
+/* portada: full-bleed photo behind the frosted glass panel */
+.bg-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* universal background (Andy, 2026-12-11): the portada photo, pre-blurred, under a 50 % frosted glass (70 % at first; Andy asked to see more of the photo) in each slide's own colour */
+.slide{--glass:rgba(255,255,255,.5)}
+.slide.bg-sky{--glass:rgba(220,238,255,.5)}
+.slide.bg-lavender{--glass:rgba(233,204,255,.5)}
+.slide.bg-mint{--glass:rgba(85,219,156,.5)}
+.slide.bg-sun{--glass:rgba(255,215,49,.5)}
+.slide.bg-violet{--glass:rgba(92,74,222,.5)}
+.slide:is(.bg-sky,.bg-paper,.bg-lavender,.bg-mint,.bg-sun,.bg-violet):not([data-id=portada]){background:linear-gradient(var(--glass),var(--glass)),#000 url("media/fondo-universal-cristal.webp") center/cover no-repeat}
+/* «Cinco ritmos»: 3D flag sticker (Nano Banana 3) above each country, revealed with it */
+.ritmo .flag{width:210px;height:auto;margin-top:auto;pointer-events:none}
 </style>
 
 <div id="app"><div id="stage">
 
   <!-- 1 · Portada -->
   <section class="slide bg-sun" data-id="portada" data-steps="1" data-note="Hola otra vez. Soy Andy, de Santiago de Cuba. La semana pasada viajamos por la música y el baile de Cuba. Hoy vamos a escuchar canciones y a decir si son reguetón o no, y por qué. Al final, ¡bailamos! Pregunta: ¿quién escucha reguetón en casa?">
+    <img class="bg-photo" data-src="media/fondo-portada-la-casita.webp" alt="">
     <div class="marquee" style="top:0"><div class="track"><span>Reguetón</span><span>Reparto</span><span>Dembow</span><span>Salsa</span><span>Bachata</span><span>Reguetón</span><span>Reparto</span><span>Dembow</span><span>Salsa</span><span>Bachata</span></div></div>
-    <div class="panel center glass pop" style="left:300px;top:265px;width:1320px;padding:56px 56px 62px;--r0:-4deg">
+    <div class="panel center glass pop" style="left:300px;top:560px;width:1320px;padding:56px 56px 62px;--r0:-4deg">
       <h1 class="mega" style="font-size:136px;line-height:.95">¿Es reguetón<br>o no?</h1>
       <p class="t" style="margin-top:6px"><span class="frame v">Escuchar · Opinar · Bailar</span></p>
     </div>
@@ -288,7 +302,7 @@ button.chip.playing svg path{fill:#fff}
       <div class="it pop" style="--d:750ms;--r:1deg"><span class="n">4</span>Juego: ¿Es reguetón o no?</div>
       <div class="it pop" style="--d:850ms;--r:-1deg"><span class="n">8</span>Ticket de salida</div>
     </div>
-    <img class="face float pop" data-src="media/st-ilu-notas.webp" alt="" style="left:1560px;top:40px;width:220px;--d:1000ms;--r:8deg">
+    <img class="face float pop" data-src="media/st-emoji-musical-notes.webp" alt="" style="left:1580px;top:40px;width:210px;--d:1000ms;--r:8deg">
   </section>
 
   <!-- 3 · Repaso: ¿qué baile es? -->
@@ -359,7 +373,7 @@ button.chip.playing svg path{fill:#fff}
     <div class="node pop" style="left:90px;top:240px;--d:350ms;--r:-2deg"><span class="n">1</span><span class="nm">Jamaica</span><span class="dt">Años 80 · nace el ritmo «dembow»</span></div>
     <div class="node pop" style="left:810px;top:240px;--d:550ms;--r:1deg"><span class="n">2</span><span class="nm">Panamá</span><span class="dt">Reggae en español</span></div>
     <div class="node hot pop" style="left:1530px;top:240px;--d:750ms;--r:-1deg"><span class="n">3</span><span class="nm">Puerto Rico</span><span class="dt">Años 90 · ¡nace el reguetón!</span></div>
-    <div class="node pop" data-step="1" style="left:1350px;top:590px;--d:200ms;--r:2deg"><span class="n">4</span><span class="nm">República Dominicana</span><span class="dt">Años 2000 · el dembow dominicano</span></div>
+    <div class="node pop" data-step="1" style="left:1350px;top:590px;--d:200ms;--r:2deg"><span class="n">4</span><span class="nm" style="font-size:34px">República Dominicana</span><span class="dt">Años 2000 · el dembow dominicano</span></div>
     <div class="node pop" data-step="1" style="left:810px;top:590px;--d:450ms;--r:-2deg"><span class="n">5</span><span class="nm">Cuba</span><span class="dt">Años 2010 · el reparto, de los barrios de La Habana</span></div>
     <span class="chip dark abs pop" data-step="1" style="left:340px;top:690px;--d:100ms">Sus primos →</span>
     <p class="t abs rise" style="left:96px;top:930px;font-size:50px;--d:900ms">El ritmo se llama <span class="frame">dembow</span>: «bum-chi-bum-chic».</p>
@@ -373,7 +387,7 @@ button.chip.playing svg path{fill:#fff}
     <button type="button" class="beat pop" data-audio="beat-reparto" style="left:700px;top:260px;--bpm:120;--d:400ms;--r:1deg"><span class="band" style="background:var(--mint)">Reparto</span><span class="where">Cuba</span><span class="bpm">120 BPM</span><span class="bar"><i style="width:92%"></i></span><span class="tx">Reguetón cubano, con percusión de Cuba.</span><span class="dot"></span><span class="sp"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg>Escuchar</span></button>
     <button type="button" class="beat pop" data-audio="beat-dembow" style="left:1280px;top:260px;--bpm:130;--d:550ms;--r:-1deg"><span class="band" style="background:var(--ember);color:var(--paper)">Dembow</span><span class="where">República Dominicana</span><span class="bpm">130 BPM</span><span class="bar"><i style="width:100%"></i></span><span class="tx">El mismo ritmo, mucho más rápido.</span><span class="dot"></span><span class="sp"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg>Escuchar</span></button>
     <span class="chip abs pop" data-step="1" style="left:120px;top:910px;font-size:38px;padding:18px 34px;background:var(--sun)">¡La velocidad! Lento → rápido</span>
-    <div class="bubble pop" data-step="2" style="left:1000px;top:890px;width:820px;font-size:50px;padding:24px 40px;--r:-2deg">¡Palmas! Bum-chi-bum-chic</div>
+    <span class="chip abs pop" data-step="2" style="right:120px;top:910px;font-size:38px;padding:18px 34px;background:var(--sun)">¡Palmas! Bum-chi-bum-chic</span>
   </section>
 
   <!-- 8 · Juego: reglas -->
@@ -417,14 +431,14 @@ button.chip.playing svg path{fill:#fff}
   </section>
 
   <!-- 10 · Cinco ritmos -->
-  <section class="slide bg-sun" data-id="ritmos" data-steps="2" data-note="Antes de bailar, una última ronda con canciones nuevas. Primero, los cinco ritmos y su pista. Pregunta: ¿de dónde viene cada uno? → Revelo los países. La salsa tiene raíz cubana (el son) y nace con ese nombre en Nueva York, con músicos cubanos y puertorriqueños.">
+  <section class="slide bg-sun" data-id="ritmos" data-steps="2" data-note="Antes de bailar, una última ronda con canciones nuevas. Primero, los cinco ritmos y su pista. Pregunta: ¿de dónde viene cada uno? → Revelo los países. La salsa viene de Cuba: su raíz es el son cubano.">
     <span class="chip dark abs pop" style="left:91px;top:50px">Antes de bailar</span>
     <h2 class="h abs pop" style="left:91px;top:155px;font-size:84px;white-space:nowrap;--d:150ms">Cinco ritmos</h2>
-    <div class="ritmo pop" style="left:91px;top:270px;--d:250ms;--r:-2deg"><span class="band" style="background:var(--blue)">Reguetón</span><span class="tx">El «bum-chi-bum-chic» tranquilo.</span><span class="chip from rise" data-step="1">Puerto Rico</span></div>
-    <div class="ritmo pop" style="left:443px;top:270px;--d:350ms;--r:1deg"><span class="band" style="background:var(--mint)">Reparto</span><span class="tx">Reguetón cubano, más ligero.</span><span class="chip from rise" data-step="1" style="--d:100ms">Cuba</span></div>
-    <div class="ritmo pop" style="left:795px;top:270px;--d:450ms;--r:-1deg"><span class="band" style="background:var(--ember);color:var(--paper)">Dembow</span><span class="tx">Muy rápido y repetitivo.</span><span class="chip from rise" data-step="1" style="--d:200ms">República Dominicana</span></div>
-    <div class="ritmo pop" style="left:1147px;top:270px;--d:550ms;--r:2deg"><span class="band" style="background:var(--lavender)">Salsa</span><span class="tx">Piano, trompetas y clave.</span><span class="chip from rise" data-step="1" style="--d:300ms">Cuba (y Nueva York)</span></div>
-    <div class="ritmo pop" style="left:1499px;top:270px;--d:650ms;--r:-2deg"><span class="band" style="background:var(--violet);color:var(--paper)">Bachata</span><span class="tx">Guitarra punteada. Romántica.</span><span class="chip from rise" data-step="1" style="--d:400ms">República Dominicana</span></div>
+    <div class="ritmo pop" style="left:91px;top:270px;--d:250ms;--r:-2deg"><span class="band" style="background:var(--blue)">Reguetón</span><span class="tx">El «bum-chi-bum-chic» tranquilo.</span><img class="flag rise" data-step="1" data-src="media/st-flag-puerto-rico.webp" alt="" style="--d:0ms"><span class="chip from rise" data-step="1">Puerto Rico</span></div>
+    <div class="ritmo pop" style="left:443px;top:270px;--d:350ms;--r:1deg"><span class="band" style="background:var(--mint)">Reparto</span><span class="tx">Reguetón cubano, más ligero.</span><img class="flag rise" data-step="1" data-src="media/st-flag-cuba.webp" alt="" style="--d:100ms"><span class="chip from rise" data-step="1" style="--d:100ms">Cuba</span></div>
+    <div class="ritmo pop" style="left:795px;top:270px;--d:450ms;--r:-1deg"><span class="band" style="background:var(--ember);color:var(--paper)">Dembow</span><span class="tx">Muy rápido y repetitivo.</span><img class="flag rise" data-step="1" data-src="media/st-flag-republica-dominicana.webp" alt="" style="--d:200ms"><span class="chip from rise" data-step="1" style="--d:200ms">República Dominicana</span></div>
+    <div class="ritmo pop" style="left:1147px;top:270px;--d:550ms;--r:2deg"><span class="band" style="background:var(--lavender)">Salsa</span><span class="tx">Piano, trompetas y clave.</span><img class="flag rise" data-step="1" data-src="media/st-flag-cuba.webp" alt="" style="--d:300ms"><span class="chip from rise" data-step="1" style="--d:300ms">Cuba</span></div>
+    <div class="ritmo pop" style="left:1499px;top:270px;--d:650ms;--r:-2deg"><span class="band" style="background:var(--violet);color:var(--paper)">Bachata</span><span class="tx">Guitarra punteada. Romántica.</span><img class="flag rise" data-step="1" data-src="media/st-flag-republica-dominicana.webp" alt="" style="--d:400ms"><span class="chip from rise" data-step="1" style="--d:400ms">República Dominicana</span></div>
     <p class="t abs rise" style="left:96px;top:950px;font-size:50px;--d:900ms"><span class="frame v">¿Qué ritmo es y de dónde viene?</span></p>
   </section>
 
@@ -445,7 +459,7 @@ button.chip.playing svg path{fill:#fff}
   </section>
 
   <!-- 12 · Ticket de salida -->
-  <section class="slide bg-sky" data-id="ticket" data-steps="1" data-note="Antes de salir, cada uno escribe una frase en un papel y me la da. Así Liz y yo vemos lo que aprendieron. ¡Gracias por escuchar y por bailar! — ¡Gracias por escuchar y por bailar! — Créditos. Canciones (fragmentos de unos 20 s, uso en clase): «Mi Gente» (J Balvin, Willy William) https://www.youtube.com/watch?v=wnJ6LuUFpMo · «La vida es un carnaval» (Celia Cruz) https://www.youtube.com/watch?v=0nBFWzpWXuM · «Gasolina» (Daddy Yankee) https://www.youtube.com/watch?v=CCF1_jI8Prk · «Chan Chan» (Buena Vista Social Club) https://www.youtube.com/watch?v=o5cELP06Mik · «Dembow y Reggaeton» (El Alfa, Yandel, Myke Towers) https://www.youtube.com/watch?v=5kYDV725yTk · «Obsesión» (Aventura) https://www.youtube.com/watch?v=8_QY5gFQUTg · «Despacito» (Luis Fonsi, Daddy Yankee) https://www.youtube.com/watch?v=kJQP7kiw5Fk · «Tata (La Conga)» (Dale Pututi, Nesty, Maykel Falcón) https://www.youtube.com/watch?v=hvBR6X9gyd8 · «Échame la culpa» (Luis Fonsi, Demi Lovato) https://www.youtube.com/watch?v=TyHvyGVs42U · «Vivir mi vida» (Marc Anthony) https://www.youtube.com/watch?v=kMNPv_HXffQ · «Suave» (Jey One) https://www.youtube.com/watch?v=c4LK_bzwj_c · «Burbujas de amor» (Juan Luis Guerra) https://www.youtube.com/watch?v=v0ckuv1xBm0 · «Tacto» (Bebeshito) https://www.youtube.com/watch?v=PBbBUfhAyvw · «Che Che Colé» (Willie Colón, Héctor Lavoe) https://www.youtube.com/watch?v=-X92muXeN-s · «Dura» (Daddy Yankee) https://www.youtube.com/watch?v=sGIm0-dQd8M · «Corazón sin cara» (Prince Royce) https://www.youtube.com/watch?v=XNGWDH-6yv8 · «Navega» (Yomil y El Dany) https://www.youtube.com/watch?v=r_yuNlnh8ec · «Soy Domi» (Kiko El Crazy) https://www.youtube.com/watch?v=g7rKaVz8WSE · «Tuku Taka» (El Chulo x Lobo Malo) https://www.youtube.com/watch?v=uoMS4VKHARQ. Beats instrumentales: reguetón https://www.youtube.com/watch?v=lXX-k0Aq9do · reparto https://www.youtube.com/watch?v=LDmx78FBZaQ · dembow https://www.youtube.com/watch?v=QpGVhjqY5oc. Vídeos, fotos, sonidos de instrumentos e ilustraciones: diaporama «Baile y música cubana». Vídeos: «CHANGO ORISHA - Afro Cuban Culture and Folklore» (Qooltura Music &amp; Dance) https://www.youtube.com/watch?v=0IKs3iZ1FrA&amp;t=47s · «ASI SE BAILA LA RUMBA EN CUBA | Callejon de Hamel» (Donde Bailo TV) https://www.youtube.com/watch?v=hq2AwlMyLyc&amp;t=20s · «La Conga de Los Hoyos en El Cobre - 2» (D Ritmacuba) https://www.youtube.com/watch?v=u9OicKUq8rU&amp;t=130s · «Yoyo Flow &amp; Sara - Salsa social dancing | Istanbul World Dance Congress 2025» (Social Dance TV) https://www.youtube.com/watch?v=KT18VyV-Zlo&amp;t=46s · «LOS DATWAY» (LOSDATWAY) https://www.youtube.com/watch?v=bKSP0zpSzgM&amp;t=30s · «Tienes Remix - Ya ice Dilan x Rey Tony x Helabusador x Dj Honda | Coreo por Emir Abdul Gani» (Emir Abdul Gani) https://www.youtube.com/watch?v=X5t_D4r8Kuc&amp;t=336s.">
+  <section class="slide bg-sky" data-id="ticket" data-steps="1" data-note="Antes de salir, cada uno escribe una frase en un papel y me la da. Así Liz y yo vemos lo que aprendieron. ¡Gracias por escuchar y por bailar! — ¡Gracias por escuchar y por bailar! — Créditos. Canciones (fragmentos de unos 20 s, uso en clase): «Mi Gente» (J Balvin, Willy William) https://www.youtube.com/watch?v=wnJ6LuUFpMo · «La vida es un carnaval» (Celia Cruz) https://www.youtube.com/watch?v=0nBFWzpWXuM · «Gasolina» (Daddy Yankee) https://www.youtube.com/watch?v=CCF1_jI8Prk · «Chan Chan» (Buena Vista Social Club) https://www.youtube.com/watch?v=o5cELP06Mik · «Dembow y Reggaeton» (El Alfa, Yandel, Myke Towers) https://www.youtube.com/watch?v=5kYDV725yTk · «Obsesión» (Aventura) https://www.youtube.com/watch?v=8_QY5gFQUTg · «Despacito» (Luis Fonsi, Daddy Yankee) https://www.youtube.com/watch?v=kJQP7kiw5Fk · «Tata (La Conga)» (Dale Pututi, Nesty, Maykel Falcón) https://www.youtube.com/watch?v=hvBR6X9gyd8 · «Échame la culpa» (Luis Fonsi, Demi Lovato) https://www.youtube.com/watch?v=TyHvyGVs42U · «Vivir mi vida» (Marc Anthony) https://www.youtube.com/watch?v=kMNPv_HXffQ · «Suave» (Jey One) https://www.youtube.com/watch?v=c4LK_bzwj_c · «Burbujas de amor» (Juan Luis Guerra) https://www.youtube.com/watch?v=v0ckuv1xBm0 · «Tacto» (Bebeshito) https://www.youtube.com/watch?v=PBbBUfhAyvw · «Che Che Colé» (Willie Colón, Héctor Lavoe) https://www.youtube.com/watch?v=-X92muXeN-s · «Dura» (Daddy Yankee) https://www.youtube.com/watch?v=sGIm0-dQd8M · «Corazón sin cara» (Prince Royce) https://www.youtube.com/watch?v=XNGWDH-6yv8 · «Navega» (Yomil y El Dany) https://www.youtube.com/watch?v=r_yuNlnh8ec · «Soy Domi» (Kiko El Crazy) https://www.youtube.com/watch?v=g7rKaVz8WSE · «Tuku Taka» (El Chulo x Lobo Malo) https://www.youtube.com/watch?v=uoMS4VKHARQ. Beats instrumentales: reguetón https://www.youtube.com/watch?v=lXX-k0Aq9do · reparto https://www.youtube.com/watch?v=LDmx78FBZaQ · dembow https://www.youtube.com/watch?v=QpGVhjqY5oc. Vídeos, fotos, sonidos de instrumentos e ilustraciones: diaporama «Baile y música cubana». Vídeos: «CHANGO ORISHA - Afro Cuban Culture and Folklore» (Qooltura Music &amp; Dance) https://www.youtube.com/watch?v=0IKs3iZ1FrA&amp;t=47s · «ASI SE BAILA LA RUMBA EN CUBA | Callejon de Hamel» (Donde Bailo TV) https://www.youtube.com/watch?v=hq2AwlMyLyc&amp;t=20s · «La Conga de Los Hoyos en El Cobre - 2» (D Ritmacuba) https://www.youtube.com/watch?v=u9OicKUq8rU&amp;t=130s · «Yoyo Flow &amp; Sara - Salsa social dancing | Istanbul World Dance Congress 2025» (Social Dance TV) https://www.youtube.com/watch?v=KT18VyV-Zlo&amp;t=46s · «LOS DATWAY» (LOSDATWAY) https://www.youtube.com/watch?v=bKSP0zpSzgM&amp;t=30s · «Tienes Remix - Ya ice Dilan x Rey Tony x Helabusador x Dj Honda | Coreo por Emir Abdul Gani» (Emir Abdul Gani) https://www.youtube.com/watch?v=X5t_D4r8Kuc&amp;t=336s. Emojis 3D: brixmoji.com.">
     <div class="panel center pop" style="left:260px;top:150px;width:1400px;padding:56px 60px;--r0:-4deg">
       <span class="chip dark">Antes de salir</span>
       <h2 class="mega" style="font-size:118px;white-space:nowrap">Ticket de salida</h2>
@@ -454,8 +468,8 @@ button.chip.playing svg path{fill:#fff}
       <p class="t" style="font-size:52px"><span class="frame l">Mi ritmo favorito es… porque…</span></p>
       <p class="s" style="margin-top:10px">¡Gracias! · Merci !</p>
     </div>
-    <img class="face float pop" data-src="media/st-ilu-notas.webp" alt="" style="left:60px;top:90px;width:240px;--d:650ms;--r:-8deg">
-    <img class="face float pop" data-src="media/st-ilu-banda.webp" alt="" style="left:1500px;top:740px;width:380px;--d:800ms;--r:4deg">
+    <img class="face float pop" data-src="media/st-emoji-musical-notes.webp" alt="" style="left:70px;top:90px;width:220px;--d:650ms;--r:-8deg">
+    <img class="face float pop" data-src="media/st-emoji-mirror-ball.webp" alt="" style="left:1600px;top:770px;width:250px;--d:800ms;--r:4deg">
     <img class="face float pop" data-src="media/st-bongo.webp" alt="" style="left:70px;top:780px;width:220px;--d:950ms;--r:6deg">
   </section>
 
@@ -492,7 +506,7 @@ button.chip.playing svg path{fill:#fff}
 </div>
 
 <script>
-const MEDIA = {"pChango": "media/fYoruba-1.jpg", "pRumba": "media/fRumba-1.jpg", "pConga": "media/fConga-1.jpg", "pSalsa": "media/fSalsa-1.jpg", "iCorneta": "media/iCorneta-1.jpg", "iBongo": "media/iBongo-1.jpg", "iTumba": "media/iTumba-1.jpg", "iClave": "media/iClave-1.jpg", "iChekere": "media/iChekere-1.jpg", "pReparto": "media/vDatway-1-poster.jpg", "vChango": {"src": "media/vChango-1.mp4", "poster": "media/vChango-1-poster.jpg", "url": "https://www.youtube.com/watch?v=0IKs3iZ1FrA&t=47s", "title": "CHANGO ORISHA - Afro Cuban Culture and Folklore", "channel": "Qooltura Music & Dance"}, "vRumba": {"src": "media/vRumba-1.mp4", "poster": "media/vRumba-1-poster.jpg", "url": "https://www.youtube.com/watch?v=hq2AwlMyLyc&t=20s", "title": "ASI SE BAILA LA RUMBA EN CUBA | Callejon de Hamel", "channel": "Donde Bailo TV"}, "vConga": {"src": "media/vConga-2.mp4", "poster": "media/vConga-2-poster.jpg", "url": "https://www.youtube.com/watch?v=u9OicKUq8rU&t=130s", "title": "La Conga de Los Hoyos en El Cobre - 2", "channel": "D Ritmacuba"}, "vSalsa": {"src": "media/vSalsa-1.mp4", "poster": "media/vSalsa-1-poster.jpg", "url": "https://www.youtube.com/watch?v=KT18VyV-Zlo&t=46s", "title": "Yoyo Flow & Sara - Salsa social dancing | Istanbul World Dance Congress 2025", "channel": "Social Dance TV"}, "vDatway": {"src": "media/vDatway-1.mp4", "poster": "media/vDatway-1-poster.jpg", "url": "https://www.youtube.com/watch?v=bKSP0zpSzgM&t=30s", "title": "LOS DATWAY", "channel": "LOSDATWAY"}, "vRepBaile": {"src": "media/vRepBaile-1.mp4", "poster": "media/vRepBaile-1-poster.jpg", "url": "https://www.youtube.com/watch?v=X5t_D4r8Kuc&t=336s", "title": "Tienes Remix - Ya ice Dilan x Rey Tony x Helabusador x Dj Honda | Coreo por Emir Abdul Gani", "channel": "Emir Abdul Gani"}, "audio": {"beat-dembow": "media/aud-beat-dembow.mp4", "beat-reggaeton": "media/aud-beat-reggaeton.mp4", "beat-reparto": "media/aud-beat-reparto.mp4", "chan-chan": "media/aud-chan-chan.mp4", "dembow-y-reggaeton": "media/aud-dembow-y-reggaeton.mp4", "despacito": "media/aud-despacito.mp4", "gasolina": "media/aud-gasolina.mp4", "la-vida-es-un-carnaval": "media/aud-la-vida-es-un-carnaval.mp4", "mi-gente": "media/aud-mi-gente.mp4", "obsesion": "media/aud-obsesion.mp4", "tata-la-conga": "media/aud-tata-la-conga.mp4", "burbujas-de-amor": "media/aud-burbujas-de-amor.mp4", "che-che-cole": "media/aud-che-che-cole.mp4", "corazon-sin-cara": "media/aud-corazon-sin-cara.mp4", "dura": "media/aud-dura.mp4", "echame-la-culpa": "media/aud-echame-la-culpa.mp4", "navega": "media/aud-navega.mp4", "soy-domi": "media/aud-soy-domi.mp4", "suave": "media/aud-suave.mp4", "tacto": "media/aud-tacto.mp4", "tuku-taka": "media/aud-tuku-taka.mp4", "vivir-mi-vida": "media/aud-vivir-mi-vida.mp4", "corneta-china": "media/aud-corneta-china.mp4", "bongo": "media/aud-bongo.mp4", "tumbadora": "media/aud-tumbadora.mp4", "clave": "media/aud-clave.mp4", "chekere": "media/aud-chekere.mp4", "baile-tuku-taka": "media/aud-baile-tuku-taka.mp4"}};
+const MEDIA = {"pChango": "media/fYoruba-1.jpg", "pRumba": "media/fRumba-1.jpg", "pConga": "media/fConga-1.jpg", "pSalsa": "media/fSalsa-1.jpg", "iCorneta": "media/iCorneta-1.jpg", "iBongo": "media/iBongo-1.jpg", "iTumba": "media/iTumba-1.jpg", "iClave": "media/iClave-1.jpg", "iChekere": "media/iChekere-1.jpg", "pReparto": "media/vDatway-1-poster.jpg", "vChango": {"src": "media/vChango-1.mp4", "poster": "media/vChango-1-poster.jpg", "url": "https://www.youtube.com/watch?v=0IKs3iZ1FrA&t=47s", "title": "CHANGO ORISHA - Afro Cuban Culture and Folklore", "channel": "Qooltura Music & Dance"}, "vRumba": {"src": "media/vRumba-1.mp4", "poster": "media/vRumba-1-poster.jpg", "url": "https://www.youtube.com/watch?v=hq2AwlMyLyc&t=20s", "title": "ASI SE BAILA LA RUMBA EN CUBA | Callejon de Hamel", "channel": "Donde Bailo TV"}, "vConga": {"src": "media/vConga-2.mp4", "poster": "media/vConga-2-poster.jpg", "url": "https://www.youtube.com/watch?v=u9OicKUq8rU&t=130s", "title": "La Conga de Los Hoyos en El Cobre - 2", "channel": "D Ritmacuba"}, "vSalsa": {"src": "media/vSalsa-1.mp4", "poster": "media/vSalsa-1-poster.jpg", "url": "https://www.youtube.com/watch?v=KT18VyV-Zlo&t=46s", "title": "Yoyo Flow & Sara - Salsa social dancing | Istanbul World Dance Congress 2025", "channel": "Social Dance TV"}, "vDatway": {"src": "media/vDatway-1.mp4", "poster": "media/vDatway-1-poster.jpg", "url": "https://www.youtube.com/watch?v=bKSP0zpSzgM&t=30s", "title": "LOS DATWAY", "channel": "LOSDATWAY"}, "vRepBaile": {"src": "media/vRepBaile-1.mp4", "poster": "media/vRepBaile-1-poster.jpg", "url": "https://www.youtube.com/watch?v=X5t_D4r8Kuc&t=336s", "title": "Tienes Remix - Ya ice Dilan x Rey Tony x Helabusador x Dj Honda | Coreo por Emir Abdul Gani", "channel": "Emir Abdul Gani"}, "audio": {"beat-dembow": "media/aud-beat-dembow.mp4", "beat-reggaeton": "media/aud-beat-reggaeton.mp4", "beat-reparto": "media/aud-beat-reparto.mp4", "chan-chan": "media/aud-chan-chan.mp4", "dembow-y-reggaeton": "media/aud-dembow-y-reggaeton.mp4", "despacito": "media/aud-despacito.mp4", "gasolina": "media/aud-gasolina.mp4", "la-vida-es-un-carnaval": "media/aud-la-vida-es-un-carnaval.mp4", "ma-preferee": "media/aud-ma-preferee.mp4", "mi-gente": "media/aud-mi-gente.mp4", "obsesion": "media/aud-obsesion.mp4", "tata-la-conga": "media/aud-tata-la-conga.mp4", "burbujas-de-amor": "media/aud-burbujas-de-amor.mp4", "che-che-cole": "media/aud-che-che-cole.mp4", "corazon-sin-cara": "media/aud-corazon-sin-cara.mp4", "dura": "media/aud-dura.mp4", "echame-la-culpa": "media/aud-echame-la-culpa.mp4", "navega": "media/aud-navega.mp4", "soy-domi": "media/aud-soy-domi.mp4", "suave": "media/aud-suave.mp4", "tacto": "media/aud-tacto.mp4", "vivir-mi-vida": "media/aud-vivir-mi-vida.mp4", "corneta-china": "media/aud-corneta-china.mp4", "bongo": "media/aud-bongo.mp4", "tumbadora": "media/aud-tumbadora.mp4", "clave": "media/aud-clave.mp4", "chekere": "media/aud-chekere.mp4", "baile-tuku-taka": "media/aud-baile-tuku-taka.mp4"}};
 const AUDIO = MEDIA.audio || {};
 const PLAY_ICON = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#000"/></svg>';
 const CHECK = '<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="37" fill="#55db9c" stroke="#000" stroke-width="3"/><path d="M22 41l12 12 25-27" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -544,7 +558,7 @@ const RONDA = [
   { id: 'echame-la-culpa', t: 'Échame la culpa', a: 'Luis Fonsi y Demi Lovato', r: 'Reguetón', from: 'Puerto Rico',
     f: '«Yo pienso que es ___ porque ___. Viene de ___.»', why: 'El «bum-chi-bum-chic» tranquilo. Luis Fonsi es de Puerto Rico; Demi Lovato, de Estados Unidos.' },
   { id: 'vivir-mi-vida', t: 'Vivir mi vida', a: 'Marc Anthony', r: 'Salsa', from: 'Cuba', alt: 'Puerto Rico',
-    f: '«Creo que es ___. Es de ___.»', why: 'Piano, trompetas y percusión. La salsa tiene raíz cubana y nace en Nueva York con músicos cubanos y puertorriqueños. Marc Anthony es de Nueva York, de familia puertorriqueña.' },
+    f: '«Creo que es ___. Es de ___.»', why: 'Piano, trompetas y percusión. La salsa viene del son de Cuba. Marc Anthony es de Nueva York, de familia puertorriqueña.' },
   { id: 'suave', t: 'Suave', a: 'Jey One', r: 'Dembow', from: 'República Dominicana',
     f: '«Me parece que es ___ porque es muy ___. Viene de ___.»', why: 'Muy rápido y repetitivo. Jey One es dominicano.' },
   { id: 'burbujas-de-amor', t: 'Burbujas de amor', a: 'Juan Luis Guerra', r: 'Bachata', from: 'República Dominicana',
@@ -552,7 +566,7 @@ const RONDA = [
   { id: 'tacto', t: 'Tacto (Que llegó el reparto)', a: 'Bebeshito', r: 'Reparto', from: 'Cuba',
     f: '«Estoy seguro / segura de que es ___. Viene de ___.»', why: 'Reguetón cubano. Lo dice la letra: «Yo nací pa\' representar a los cubanos en el mundo entero».' },
   { id: 'che-che-cole', t: 'Che Che Colé', a: 'Willie Colón y Héctor Lavoe', r: 'Salsa', from: 'Cuba', alt: 'Puerto Rico',
-    f: '«A mí me suena a ___. Es típico de ___.»', why: 'Trompetas, piano y coro: salsa clásica de Nueva York, con raíz cubana. Héctor Lavoe era de Puerto Rico.' },
+    f: '«A mí me suena a ___. Es típico de ___.»', why: 'Trompetas, piano y coro: salsa clásica, con raíz cubana. Héctor Lavoe era de Puerto Rico.' },
   { id: 'dura', t: 'Dura', a: 'Daddy Yankee', r: 'Reguetón', from: 'Puerto Rico',
     f: '«No estoy seguro, pero creo que es ___. Viene de ___.»', why: 'El mismo cantante de «Gasolina». Reguetón tranquilo.' },
   { id: 'corazon-sin-cara', t: 'Corazón sin cara', a: 'Prince Royce', r: 'Bachata', from: 'República Dominicana',
@@ -560,9 +574,7 @@ const RONDA = [
   { id: 'navega', t: 'Navega', a: 'Yomil y El Dany', r: 'Reparto', from: 'Cuba',
     f: '«Pienso que es ___, no es ___. Viene de ___.»', why: 'Reguetón cubano, más ligero. Yomil y El Dany son un dúo de Cuba.' },
   { id: 'soy-domi', t: 'Soy Domi', a: 'Kiko El Crazy', r: 'Dembow', from: 'República Dominicana',
-    f: '«Estoy de acuerdo con ___: es ___. Viene de ___.»', why: 'Muy rápido. Lo grita la letra: «Dominicano soy».' },
-  { id: 'tuku-taka', t: 'Tuku Taka', a: 'El Chulo x Lobo Malo', r: 'Reparto', from: 'Cuba',
-    f: '«¡Está claro! Es ___ y viene de ___.»', why: 'Reparto, el reguetón cubano. ¡Con esta canción vamos a bailar!' }
+    f: '«Estoy de acuerdo con ___: es ___. Viene de ___.»', why: 'Muy rápido. Lo grita la letra: «Dominicano soy».' }
 ];
 const BGS = ['bg-sky', 'bg-lavender', 'bg-paper', 'bg-mint'];
 function mk(tag, cls, css, text) {
@@ -597,7 +609,7 @@ function group(cls, css, items) {
   });
   return g;
 }
-function frase(text, css) { const b = mk('div', 'bubble pop', css, text); b.dataset.until = '0'; return b; }
+function frase(text, css) { const b = mk('div', 'bubble oval pop', css, text); b.dataset.until = '0'; return b; }
 function answer(tagText, tagCss, title, why, top) {
   const p = mk('p', 'why rise', 'top:' + top + 'px;width:1680px'); p.dataset.step = '1'; p.style.setProperty('--d', '250ms');
   p.append(mk('span', 'tag', tagCss, tagText), mk('span', 'ttl', '', title + ' '), document.createTextNode(why));
@@ -631,13 +643,13 @@ place('juego-slot', JUEGO.map((c, i) => {
   s.append(mk('span', 'chip dark abs pop', 'left:120px;top:52px', 'Canción ' + (i + 1) + ' / ' + JUEGO.length));
   s.append(mk('h2', 'h abs pop', 'left:120px;top:160px;font-size:92px;white-space:nowrap;--d:150ms', '¿Es reguetón o no?'));
   s.append(playButton(c.id));
-  s.append(mk('p', 'glab rise', 'left:120px;top:325px;--d:350ms', 'Vota'));
+  s.append(mk('p', 'glab rise', 'left:120px;top:325px;--d:350ms', '¡Levanta la mano!'));
   s.append(group('', 'left:120px;top:375px;width:640px', [
-    opt('SÍ', 'Es reguetón', hot ? 'alt' : yes ? 'ok' : 'bad', 400),
-    opt('NO', 'No es reguetón', hot ? 'alt' : yes ? 'bad' : 'ok', 500)]));
+    opt('SÍ', 'Se oye el «bum-chi-bum-chic»', hot ? 'alt' : yes ? 'ok' : 'bad', 400),
+    opt('NO', 'Es otro ritmo', hot ? 'alt' : yes ? 'bad' : 'ok', 500)]));
   s.append(mk('p', 'glab rise', 'left:880px;top:325px;--d:450ms', '¿De qué país es?'));
   s.append(group('', 'left:880px;top:375px;width:920px', c.o.map((o, j) => opt('ABC'[j], o, j === c.ok ? 'ok' : j === c.alt ? 'alt' : 'bad', 550 + j * 100))));
-  s.append(frase('«Pienso que sí / no es reguetón porque…»', 'left:120px;top:770px;width:1240px;font-size:46px;--d:900ms;--r:-1deg'));
+  s.append(frase('¿Y tú? «Estoy / No estoy de acuerdo con…»', 'left:120px;top:770px;width:1240px;font-size:46px;--d:900ms;--r:0deg'));
   s.append(answer(verdict, 'background:' + (hot ? 'var(--sun)' : yes ? 'var(--mint)' : 'var(--ember);color:var(--paper)'), '«' + c.t + '» — ' + c.a + '.', c.why, 760));
   return s;
 }));
@@ -651,7 +663,7 @@ place('ronda-slot', RONDA.map((c, i) => {
   s.append(group('rowg', 'left:120px;top:370px;width:1700px', RITMOS.map((r, j) => opt('ABCDE'[j], r, r === c.r ? 'ok' : 'bad', 400 + j * 80))));
   s.append(mk('p', 'glab rise', 'left:120px;top:500px;--d:700ms', 'Viene de'));
   s.append(group('rowg', 'left:120px;top:550px;width:1700px', PAISES.map((p, j) => opt(String(j + 1), p, p === c.from ? 'ok' : p === c.alt ? 'alt' : 'bad', 750 + j * 80))));
-  s.append(frase(c.f, 'left:120px;top:720px;width:1600px;font-size:48px;--d:1000ms;--r:-1deg'));
+  s.append(frase(c.f, 'left:120px;top:720px;width:1600px;font-size:48px;--d:1000ms;--r:0deg'));
   s.append(answer(c.r + ' · ' + c.from, 'background:' + RC[c.r], '«' + c.t + '» — ' + c.a + '.', c.why, 720));
   return s;
 }));
